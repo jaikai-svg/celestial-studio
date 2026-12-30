@@ -4,7 +4,7 @@ class El {constructor(){this.children=[];this.dataset={};this.style={};this.valu
 const nodes={};const cn=new El();Object.defineProperties(cn,{width:{get(){return canvas.width},set(v){canvas.width=v}},height:{get(){return canvas.height},set(v){canvas.height=v}}});cn.getContext=()=>ctx;nodes.canvas=cn;
 const el=id=>nodes[id]??(nodes[id]=new El());
 const code=fs.readFileSync('Celestial_Studio.html','utf8').match(/<script>([\s\S]*)<\/script>/)[1];
-let local=new Map();let context={console,localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},document:{getElementById:el,createElement:()=>new El(),querySelectorAll:()=>{const out=[];function walk(e){if(e.dataset.key)out.push(e);for(const child of e.children||[])if(child&&typeof child==="object")walk(child)}walk(el("tracks"));return out}},window:{addEventListener(){},innerWidth:1440,innerHeight:900},performance:{now:()=>0},setTimeout,clearTimeout,requestAnimationFrame(){},Image,URL,Blob,atob,Uint8Array,alert(){},confirm(){return true}};vm.createContext(context);vm.runInContext(code,context);const run=s=>vm.runInContext(s,context);
+let local=new Map();let context={console,localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},document:{getElementById:el,createElement:()=>new El(),querySelectorAll:()=>{const out=[];function walk(e){if(e.dataset.key)out.push(e);for(const child of e.children||[])if(child&&typeof child==="object")walk(child)}walk(el("tracks"));return out}},window:{addEventListener(){},innerWidth:1440,innerHeight:900},performance:{now:()=>0},setTimeout,clearTimeout,requestAnimationFrame(){},Image,URL,Blob,atob,Uint8Array,TextDecoder,TextEncoder,alert(){},confirm(){return true}};vm.createContext(context);vm.runInContext(code,context);const run=s=>vm.runInContext(s,context);
 assert.equal(run('P.subtitleStyle.size'),3.5);assert.equal(run('P.subtitleStyle.y'),90);assert.equal(run('duration()'),15);
 context.srt=fs.readFileSync('tests/sample.srt','utf8');run('P.subtitles=parseSrt(srt);P.duration=2;updateProjectUI()');assert.equal(run('P.subtitles.length'),2);assert.equal(run('parseSrt(srtString()).length'),2);
 run('selection.clear();for(let s of P.subtitles)selection.add("s:"+ensureSubId(s));let spans=[...selection].map(k=>clipRange(k));let delta=rangeDelta(spans,"move",-.3);for(let r of spans)applyRange(r,"move",delta)');
@@ -32,7 +32,24 @@ let portrait=run('previewDimensions(800,440,1080,1920,1)');assert.equal(portrait
 console.log('PASS: V1.2.1 preview fit math (reported panel dimensions and portrait), zoom stage, expand/restore');
 console.log('PASS: V1.2 modular dock modes, layout restore, timecode parsing, selected loop, file classification, dirty project flag, fullscreen CSS fallback');
 console.log('PASS: V1 SRT/style/project, default subtitle position, multi-move/trim/restore, audio trim source mapping, PCM FFT signal/silence differentiation, rendered 4 visualizers, 9:16 size');
+// V1.3 lyric tap workflow and calibration.
+run('P=initial();P.duration=12;audioBuffer=null;P.subtitles=lyricsToCues("[Verse 1]\\n第一句\\n\\n【副歌】\\n第二句\\n第三句",0,12);selectedSub=0;resetSyncQueue();updateProjectUI()');
+assert.equal(run('P.subtitles.length'),3);assert.equal(run('P.subtitles[0].timingState'),"estimated");assert.equal(run('P.subtitles[2].end'),12);
+el("stampOffset").value=0;el("stampGap").value=100;
+run('position=1.2;stampStart();position=2.4;stampEnd()');assert.equal(run('P.subtitles[0].start'),1.2);assert.equal(run('P.subtitles[0].end'),2.4);assert.equal(run('P.subtitles[0].timingState'),"timed");assert.equal(run('syncCursor'),1);
+run('position=3;stampContinuous();position=4.2;stampContinuous();position=5.2;stampEnd()');assert(Math.abs(run('P.subtitles[1].end')-4.1)<1e-8);assert.equal(run('P.subtitles[2].start'),4.2);assert.equal(run('P.subtitles[2].end'),5.2);assert.equal(run('P.subtitles.filter(q=>q.timingState==="timed").length'),3);
+run('undoSync()');assert.equal(run('P.subtitles[2].timingState'),"start-marked");
+run('let manualProject=normalProject(JSON.parse(JSON.stringify(P)))');assert.equal(run('manualProject.subtitles[0].timingState'),"timed");
+run('let check=[{start:1,end:2,text:"A",sid:"a"},{start:1.8,end:3,text:"B",sid:"b"},{start:4,end:4.1,text:"C",sid:"c"}]');assert.equal(run('validateSubtitleTimings(check,3.8,null).length'),3);
+run('let m=calibrationTransform({source:1,actual:1.5},{source:4,actual:4.8})');assert(Math.abs(run('m.slope')-1.1)<1e-8);assert(Math.abs(run('m.offset')-.4)<1e-8);
+run('let cs=[{start:1,end:2,text:"A"},{start:4,end:5,text:"B"}];applySubtitleCalibration({source:1,actual:1.5},{source:4,actual:4.8},cs)');assert.equal(run('cs[0].start'),1.5);assert.equal(run('cs[1].start'),4.8);
+run('let songTpl=initial();songTpl.name="Previous";songTpl.audio={name:"old.wav",data:"synthetic"};songTpl.subtitles=[{start:1,end:2,text:"A"}];songTpl.layers[0].data="synthetic cover";let titleLayer=baseLayer("text",{...baseText(),name:"歌名",text:"Old song",start:2,end:4});songTpl.layers.push(titleLayer,baseLayer("image",{data:"synthetic logo",name:"logo.png"}));let songNext=buildNextSong(songTpl,"New song",titleLayer.id,false,false)');
+assert.equal(run('songNext.name'),"New song");assert.equal(run('songNext.audio'),null);assert.equal(run('songNext.subtitles.length'),0);assert.equal(run('songNext.layers[0].data'),undefined);assert.equal(run('songNext.layers.find(l=>l.name==="歌名").text'),"New song");assert.equal(run('songNext.layers.find(l=>l.name==="歌名").end'),0);assert.equal(run('songTpl.layers[0].data'),"synthetic cover");assert.equal(run('songNext.layers.find(l=>l.name==="廠牌").text'),run('songTpl.layers.find(l=>l.name==="廠牌").text'));
+assert.equal(run('buildNextSong(songTpl,"Other",titleLayer.id,true,true).layers.find(l=>l.type==="image").data'),"synthetic logo");
+console.log("PASS: V1.3 lyric text estimates, manual onset/end, continuous tap, undo, timing flags, two anchors, warning checks, next-song template strips previous media");
+
 (async()=>{
+  const utf8=new TextEncoder().encode("測試");context.testUtf8={arrayBuffer:async()=>utf8.buffer};assert.equal(await run("decodeSubtitleFile(testUtf8)"),"測試");
   let queued=[];
   context.requestAnimationFrame=fn=>queued.push(fn);
   const tr={stop(){}};
