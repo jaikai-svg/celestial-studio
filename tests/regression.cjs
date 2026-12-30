@@ -1,0 +1,57 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas,Image}=require('@napi-rs/canvas');
+const canvas=createCanvas(1920,1080),ctx=canvas.getContext('2d');
+class El {constructor(){this.children=[];this.dataset={};this.style={};this.value='';this.clientWidth=800;this.clientHeight=360;this.checked=true;let classes=new Set();this.classList={toggle(k,force){let v=force===undefined?!classes.has(k):force;v?classes.add(k):classes.delete(k);return v},add(k){classes.add(k)},remove(k){classes.delete(k)},contains(k){return classes.has(k)}};this.disabled=false}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}addEventListener(){}click(){this.onclick?.()}setAttribute(){}blur(){}setPointerCapture(){}getBoundingClientRect(){return {left:0,top:0,right:this.clientWidth,bottom:this.clientHeight,width:this.clientWidth,height:this.clientHeight}}}
+const nodes={};const cn=new El();Object.defineProperties(cn,{width:{get(){return canvas.width},set(v){canvas.width=v}},height:{get(){return canvas.height},set(v){canvas.height=v}}});cn.getContext=()=>ctx;nodes.canvas=cn;
+const el=id=>nodes[id]??(nodes[id]=new El());
+const code=fs.readFileSync('Celestial_Studio.html','utf8').match(/<script>([\s\S]*)<\/script>/)[1];
+let local=new Map();let context={console,localStorage:{getItem:k=>local.get(k),setItem:(k,v)=>local.set(k,v)},document:{getElementById:el,createElement:()=>new El(),querySelectorAll:()=>{const out=[];function walk(e){if(e.dataset.key)out.push(e);for(const child of e.children||[])if(child&&typeof child==="object")walk(child)}walk(el("tracks"));return out}},window:{addEventListener(){},innerWidth:1440,innerHeight:900},performance:{now:()=>0},setTimeout,clearTimeout,requestAnimationFrame(){},Image,URL,Blob,atob,Uint8Array,alert(){},confirm(){return true}};vm.createContext(context);vm.runInContext(code,context);const run=s=>vm.runInContext(s,context);
+assert.equal(run('P.subtitleStyle.size'),3.5);assert.equal(run('P.subtitleStyle.y'),90);assert.equal(run('duration()'),15);
+context.srt=fs.readFileSync('tests/sample.srt','utf8');run('P.subtitles=parseSrt(srt);P.duration=2;updateProjectUI()');assert.equal(run('P.subtitles.length'),2);assert.equal(run('parseSrt(srtString()).length'),2);
+run('selection.clear();for(let s of P.subtitles)selection.add("s:"+ensureSubId(s));let spans=[...selection].map(k=>clipRange(k));let delta=rangeDelta(spans,"move",-.3);for(let r of spans)applyRange(r,"move",delta)');
+assert(Math.abs(run('P.subtitles[0].start'))<1e-8);assert(Math.abs(run('P.subtitles[1].start')-.95)<1e-8);
+run('restoreRanges(spans);let d2=rangeDelta(spans,"right",.25);for(let r of spans)applyRange(r,"right",d2)');assert(Math.abs(run('P.subtitles[0].end')-1.25)<1e-8);assert(Math.abs(run('P.subtitles[1].end')-2.1)<1e-8);
+run('restoreRanges(spans);P.subtitleStyle.size=4.5;let template=exportStyle();P.subtitleStyle.size=2;applyStyle(template,true)');assert.equal(run('P.subtitleStyle.size'),4.5);assert.equal(run('P.subtitles.length'),2);
+run('let pcm=Float32Array.from({length:48000*2},(_,i)=>i<48000?Math.sin(2*Math.PI*440*i/48000)*.4:0);audioBuffer={duration:2,sampleRate:48000,length:pcm.length,numberOfChannels:1,getChannelData:()=>pcm};P.audio={name:"TEST",data:"data:audio/wav;base64,",start:0,offset:0,length:2};analysisCache.clear()');assert(run('pcmAnalysis(.5).energy')>.5);assert.equal(run('pcmAnalysis(1.5).energy'),0);assert(run('Math.max(...pcmAnalysis(.5).bands)')>.7);assert.equal(run('Math.max(...pcmAnalysis(1.5).bands)'),0);
+run('let as=clipRange("a");let ad=rangeDelta([as],"left",.5);applyRange(as,"left",ad)');assert.equal(run('audioSpan().offset'),.5);assert.equal(run('audioSpan().start'),.5);assert.equal(run('audioSpan().length'),1.5);assert.equal(run('pcmAnalysis(.25).energy'),0);assert(run('pcmAnalysis(.75).energy')>.5);
+run('restoreRanges([as]);P.layers.push(baseLayer("visualizer",{name:"TEST FFT",vizType:"bars",color:"#ffffff",color2:"#7bb6ff",vizW:65,vizH:32,x:50,y:50,barCount:48,sensitivity:1.4,glow:10}));render(.5)');fs.writeFileSync('tests/bars.png',canvas.toBuffer('image/png'));
+run('P.layers.at(-1).vizType="vinyl";render(.5)');fs.writeFileSync('tests/vinyl.png',canvas.toBuffer('image/png'));run('P.layers.at(-1).vizType="wave";render(.5)');fs.writeFileSync('tests/wave.png',canvas.toBuffer('image/png'));run('P.layers.at(-1).vizType="radial";render(.5)');
+run('let v2=normalProject(JSON.parse(JSON.stringify(P)));P=v2;updateProjectUI()');assert.equal(run('P.layers.at(-1).type'),'visualizer');assert.equal(run('P.audio.start'),0);
+run('P.ratio="9:16";P.quality=720;updateProjectUI()');assert.equal(canvas.width,720);assert.equal(canvas.height,1280);
+run('P.layers=[];selected=null;selection.clear();renderProperties()');assert(el('propStyle').children.length>0);
+run('P=initial();P.duration=10;P.subtitles=[{start:1,end:3,text:"A"},{start:4,end:6,text:"B"}];audioBuffer=null;selection.clear();updateProjectUI()');let clips=context.document.querySelectorAll(".clip[data-key]"),first=clips.find(x=>x.dataset.key.startsWith("s:"));let event={button:0,target:{dataset:{},closest:()=>first},clientX:200,pointerId:1,preventDefault(){},stopPropagation(){}};el("snap").checked=false;el("timeline").onpointerdown(event);el("timeline").onpointermove({...event,clientX:269.2});el("timeline").onpointerup(event);assert(Math.abs(run('P.subtitles[0].start')-2)<1e-8);
+run('selection.clear();for(let s of P.subtitles)selection.add("s:"+ensureSubId(s));refreshClipSelection()');clips=context.document.querySelectorAll(".clip[data-key]");first=clips.find(x=>x.dataset.key.startsWith("s:"));event={...event,target:{dataset:{edge:"right"},closest:()=>first}};el("timeline").onpointerdown(event);el("timeline").onpointermove({...event,clientX:234.6});el("timeline").onpointerup(event);assert(Math.abs(run('P.subtitles[0].end')-4.5)<1e-8);assert(Math.abs(run('P.subtitles[1].end')-6.5)<1e-8);
+console.log('PASS: timeline pointer handler selection, move, multi edge trim');
+run('toggleDock("left")');assert(el("leftPanel").classList.contains("dock-off"));assert.equal(run('layoutState.left'),false);run('toggleDock("left")');assert(!el("leftPanel").classList.contains("dock-off"));run('$("modeSubs").onclick()');assert.equal(run('layoutState.left'),false);assert.equal(run('layoutState.right'),true);assert.equal(run('tab'),"sub");run('$("resetLayout").onclick()');assert.equal(run('layoutState.left'),true);assert.equal(run('layoutState.time'),true);
+assert.equal(run('parseSeek("01:23.500")'),83.5);assert.equal(run('formatSeek(83.5)'),"01:23.500");assert.equal(run('parseSeek("105.6")'),105.6);
+run('selection.clear();selection.add("s:"+ensureSubId(P.subtitles[0]));loopEnabled=true');assert.equal(run('loopSpan().start'),run('P.subtitles[0].start'));assert.equal(run('loopSpan().end'),run('P.subtitles[0].end'));run('loopEnabled=false');
+assert.equal(run('fileKind({name:"test.SRT",type:""})'),"srt");assert.equal(run('fileKind({name:"test.mp3",type:""})'),"audio");assert.equal(run('fileKind({name:"test.webp",type:""})'),"image");assert.equal(run('fileKind({name:"test.exe",type:""})'),null);
+run('markChanged()');assert.equal(run('dirty'),true);run('markClean()');assert.equal(run('dirty'),false);
+assert.equal(run('isFullPreview()'),false);run('$("previewPanel").classList.add("fullscreenFallback")');assert.equal(run('isFullPreview()'),true);run('$("previewPanel").classList.remove("fullscreenFallback")');
+const layout=run('previewDimensions(1290,335,1920,1080,1)');assert.equal(layout.height,335);assert(Math.abs(layout.width-595)<=1);assert.equal(layout.stageHeight,335);assert.equal(layout.stageWidth,1290);let zoom=run('previewDimensions(1290,335,1920,1080,2)');assert.equal(zoom.height,670);assert(Math.abs(zoom.width-1191)<=1);assert.equal(zoom.stageHeight,670);
+let portrait=run('previewDimensions(800,440,1080,1920,1)');assert.equal(portrait.height,440);assert(Math.abs(portrait.width-247)<=1);run('$("expandWork").onclick()');assert.equal(run('layoutState.left'),false);assert.equal(run('layoutState.time'),false);run('$("expandWork").onclick()');assert.equal(run('layoutState.left'),true);assert.equal(run('layoutState.time'),true);
+console.log('PASS: V1.2.1 preview fit math (reported panel dimensions and portrait), zoom stage, expand/restore');
+console.log('PASS: V1.2 modular dock modes, layout restore, timecode parsing, selected loop, file classification, dirty project flag, fullscreen CSS fallback');
+console.log('PASS: V1 SRT/style/project, default subtitle position, multi-move/trim/restore, audio trim source mapping, PCM FFT signal/silence differentiation, rendered 4 visualizers, 9:16 size');
+(async()=>{
+  let queued=[];
+  context.requestAnimationFrame=fn=>queued.push(fn);
+  const tr={stop(){}};
+  const stream={getVideoTracks:()=>[tr],getAudioTracks:()=>[tr],getTracks:()=>[tr]};
+  cn.captureStream=()=>stream;
+  class FakeMS{constructor(tracks){this.tracks=tracks}getTracks(){return this.tracks}}
+  class FakeRecorder{
+    static isTypeSupported(){return true}
+    constructor(stream,opts){this.mimeType=opts.mimeType;this.state="inactive"}
+    start(){this.state="recording"}
+    stop(){this.state="inactive";this.ondataavailable({data:new Blob(["fake"])});this.onstop()}
+  }
+  context.MediaStream=FakeMS;context.MediaRecorder=FakeRecorder;context.window.MediaRecorder=FakeRecorder;
+  context.fakeAC={currentTime:0,resume:async()=>{},createMediaStreamDestination:()=>({stream})};
+  run('P=initial();P.name="test";P.duration=30;audioBuffer=null;AC=fakeAC;position=5;let capturedName=null;download=(b,n)=>{capturedName=n};updateProjectUI()');
+  await run('startExport({preview:true})');
+  assert.equal(run('recording'),true);assert.equal(run('position'),5);
+  context.fakeAC.currentTime=2;queued.shift()(0);assert.equal(run('position'),7);
+  context.fakeAC.currentTime=10;queued.shift()(0);assert.equal(run('recording'),false);assert.equal(run('position'),5);
+  assert(run('capturedName').endsWith('_試輸出.mp4'));assert.equal(run('P.duration'),30);
+  console.log('PASS: 10s export controller preserves project duration, starts at playhead and restores position (mock MediaRecorder)');
+})().catch(e=>{console.error(e);process.exitCode=1});
