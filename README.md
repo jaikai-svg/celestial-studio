@@ -18,7 +18,11 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.4.0
+## Current version: 1.4.1
+- Clean timeline: no demo launcher or redundant deselect button; click blank space or Escape to clear selection.
+- Delete selected clips, Ctrl+C/V paste at playhead, Ctrl+D duplicate visual/subtitle clips in place, Ctrl+A select timeline, Ctrl+Z undo and Ctrl+Y or Ctrl+Shift+Z redo (60 edits). Text inputs retain native browser editing.
+- Overlapping subtitle/visual clips automatically use distinct visible lanes; non-overlapping clips share rows. Visual overlaps respect compositing order; timing and actual compositing remain unchanged. Live reflow while dragging.
+- The existing single main music track can be deleted, undone, or restored from editor clipboard after deletion; no second soundtrack is silently created.
 - Lyric timing workspace: paste plain lyrics, mark start/end during playback, continuous tap, undo, two-point time calibration, and validation warnings. Estimated or imported cues are not treated as verified.
 - Next-song template: keep layout, subtitle styles, masks, motion and visualizer; start with new audio, artwork and lyrics. Replace image content in-place.
 - Fixed preview space allocation with explicit grid rows.
@@ -29,4 +33,5 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 See [DESIGN.md](DESIGN.md).
 
 ## Development checks
-`npm install`, then `npm test`. The regression runner evaluates the editor logic and uses a real node canvas to render visuals with synthetic test PCM. Run `python -m unittest discover -s tests -p test_alignment.py` for deterministic alignment and input validation tests (no downloaded model needed). The JS tests simulate browser media recording and does not replace a Windows Edge / Chrome end-to-end test.
+`npm install`, then `npm test`. The regression runner evaluates the editor logic and uses a real node canvas to render visuals with synthetic test PCM. Optional real Chromium keyboard/pointer smoke test: install Playwright and set `CHROMIUM_EXECUTABLE` to a local Chromium executable (or install `@sparticuz/chromium` for headless testing), then run `node tests/browser-regression.cjs`.
+Run `python -m unittest discover -s tests -p test_alignment.py` for deterministic alignment and input validation tests (no downloaded model needed). The JS tests simulate browser media recording and does not replace a Windows Edge / Chrome end-to-end test.

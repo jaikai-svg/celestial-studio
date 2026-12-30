@@ -66,6 +66,45 @@ assert.equal(run('aiPlan(P.subtitles,[{index:0,status:"candidate",start:2.5,end:
 assert.throws(()=>run('aiPlan(P.subtitles,[],{start:0,length:15},30)'));
 console.log("PASS: V1.4 AI candidate mapping, timing-state persistence, manual protection, rollback and bounds/conflict rejection");
 
+
+// V1.4.1: overlapping clips pack into non-overlapping rows without changing timestamps.
+assert(!fs.readFileSync('Celestial_Studio.html','utf8').includes('id="demo"'));
+run('P=initial();P.duration=20;P.layers=[baseLayer("image",{id:"lower",name:"Lower",start:0,end:15}),baseLayer("text",{id:"upper",name:"Upper",start:3,end:5}),baseLayer("mask",{id:"mask",start:6,end:8})];P.subtitles=[{sid:"u",start:1,end:4,text:"U",timingState:"timed"},{sid:"v",start:2,end:5,text:"V",timingState:"estimated"},{sid:"w",start:5,end:6,text:"W",timingState:"estimated"}];audioBuffer=null;selection.clear();selected=null;selectedSub=-1;updateProjectUI()');
+assert.equal(run('timelineGroups().sub.length'),2);
+assert.equal(run('timelineGroups().layers.length'),2);
+assert.equal(run('timelineGroups().layers[0].some(q=>q.key==="l:upper")'),true);
+assert.equal(run('timelineGroups().layers[1].some(q=>q.key==="l:lower")'),true);
+assert.equal(run('P.subtitles[1].start'),2);
+assert.equal(run('timelineGroups().sub.every(row=>row.every((q,i)=>!i||row[i-1].end<=q.start))'),true);
+function shortcut(key,opts={}){let prevented=false;context.kEvent={key,code:key===" "?"Space":"",preventDefault:()=>{prevented=true},...opts};run('handleEditorKey(kEvent)');return prevented}
+const ctrl={ctrlKey:true};
+run('selection.add("s:u");selection.add("l:upper");position=8;showSelection("l:upper")');
+assert(shortcut("c",ctrl));assert(shortcut("v",ctrl));
+assert.equal(run('P.subtitles.length'),4);assert.equal(run('P.layers.length'),4);
+assert.equal(run('P.subtitles.find(q=>q.sid!=="u"&&q.text==="U").start'),8);
+assert.equal(run('P.layers.find(q=>q.id!=="upper"&&q.name==="Upper").start'),10);
+assert.equal(run('P.subtitles.find(q=>q.sid!=="u"&&q.text==="U").timingState'),"adjusted");
+assert.equal(run('selection.size'),2);
+assert(shortcut("Delete"));assert.equal(run('P.subtitles.length'),3);assert.equal(run('P.layers.length'),3);
+assert(shortcut("z",ctrl));assert.equal(run('P.subtitles.length'),4);assert.equal(run('P.layers.length'),4);
+assert(shortcut("z",ctrl));assert.equal(run('P.subtitles.length'),3);assert.equal(run('P.layers.length'),3);
+assert(shortcut("y",ctrl));assert.equal(run('P.subtitles.length'),4);
+assert(shortcut("z",{ctrlKey:true,shiftKey:true})===true);assert.equal(run('P.subtitles.length'),3); // redo delete if available
+// Sync mode does not collapse timeline multiselection.
+run('selection.clear();selection.add("s:u");selection.add("s:v");tabTo("sync");showSelection("s:v")');assert.equal(run('selection.size'),2);
+// Typing focus preserves native browser shortcuts and text deletion.
+context.document.activeElement={tagName:"TEXTAREA"};
+assert.equal(shortcut("Delete"),false);assert.equal(shortcut("z",ctrl),false);
+assert.equal(run('P.subtitles.length'),3);
+delete context.document.activeElement;
+// Delete audio and restore actual decoded buffer without re-decoding; clipboard can restore a removed song.
+run('P=initial();P.duration=10;P.audio={name:"Synthetic",data:"data:audio/wav;base64,AAAA",start:1,offset:.5,length:1};audioBuffer={duration:2,sampleRate:48000,length:pcm.length,numberOfChannels:1,getChannelData:()=>pcm};selection.clear();selection.add("a");updateProjectUI();let originalBuffer=audioBuffer');
+assert(shortcut("c",ctrl));assert(shortcut("Delete"));assert.equal(run('P.audio'),null);assert.equal(run('audioBuffer'),null);
+assert(shortcut("z",ctrl));assert.equal(run('audioBuffer===originalBuffer'),true);assert.equal(run('audioSpan().offset'),.5);
+assert(shortcut("Delete"));run('position=3');assert(shortcut("v",ctrl));assert.equal(run('audioSpan().start'),3);assert.equal(run('audioSpan().offset'),.5);
+assert.equal(run('audioBuffer===originalBuffer'),true);
+console.log("PASS: V1.4.1 lane packing, visual order, multi-object C/V, Delete, undo/redo, native text focus and decoded-audio restoration");
+
 (async()=>{
   const utf8=new TextEncoder().encode("測試");context.testUtf8={arrayBuffer:async()=>utf8.buffer};assert.equal(await run("decodeSubtitleFile(testUtf8)"),"測試");
   let queued=[];
