@@ -1,0 +1,17 @@
+node_modules/
+*.celestial.json
+*.srt
+!tests/sample.srt
+*.mp3
+*.m4a
+*.wav
+*.flac
+*.webm
+*.mp4
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+.DS_Store
