@@ -10,12 +10,23 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - For each requested change, test the editable source, make a versioned commit, and push to the same remote; verify the remote branch head before reporting a successful push.
 - Preserve compatibility with the existing .celestial.json project format.
 
-## Current version: 1.3.0
+## Optional local AI (V1.4)
+- Install 64-bit Python 3.12, then run `Setup_Celestial_AI.bat` once (Internet required for Python packages and ~464 MB Whisper model; allow ~2 GB disk space).
+- Run `Start_Celestial_AI.bat`, import music and paste original lyrics or import SRT, then use **歌詞對拍 → 自動對齊**. The regular launcher remains dependency-free.
+- The local engine uses faster-whisper small CPU INT8 word timestamps, normalized original-text sequence matching, and conservative ambiguity rejection. This is ASR-assisted near alignment, not phoneme-level singing forced alignment. Only time candidates are applied after confirmation; original lyrics and manual timing are protected. Review all candidates and use the existing validation tools.
+- No music or lyrics are sent outside the local machine. The server listens on 127.0.0.1:8765; model setup downloads from Hugging Face, later inference reads local weights. Save the existing project before switching launchers: browser drafts are origin-specific.
+- Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
+
+## Current version: 1.4.0
 - Lyric timing workspace: paste plain lyrics, mark start/end during playback, continuous tap, undo, two-point time calibration, and validation warnings. Estimated or imported cues are not treated as verified.
 - Next-song template: keep layout, subtitle styles, masks, motion and visualizer; start with new audio, artwork and lyrics. Replace image content in-place.
 - Fixed preview space allocation with explicit grid rows.
 - Fit-to-viewport, manual preview zoom and full workspace expansion.
 - Timeline trimming, multi-selection, SRT styling, project presets, audio PCM visualizers, offline draft recovery, short test exports.
 
+## Product and architecture contract
+See [DESIGN.md](DESIGN.md).
+
 ## Development checks
-`npm install`, then `npm test`. The regression runner evaluates the editor logic and uses a real node canvas to render visuals with synthetic test PCM. It simulates browser media recording and does not replace a Windows Edge / Chrome end-to-end test.
+`npm install`, then `npm test`. The regression runner evaluates the editor logic and uses a real node canvas to render visuals with synthetic test PCM. Run `python -m unittest discover -s tests -p test_alignment.py` for deterministic alignment and input validation tests (no downloaded model needed). The JS tests simulate browser media recording and does not replace a Windows Edge / Chrome end-to-end test.

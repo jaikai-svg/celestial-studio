@@ -48,6 +48,24 @@ assert.equal(run('songNext.name'),"New song");assert.equal(run('songNext.audio')
 assert.equal(run('buildNextSong(songTpl,"Other",titleLayer.id,true,true).layers.find(l=>l.type==="image").data'),"synthetic logo");
 console.log("PASS: V1.3 lyric text estimates, manual onset/end, continuous tap, undo, timing flags, two anchors, warning checks, next-song template strips previous media");
 
+// V1.4: project mapping, manual protection, conflict rejection, rollback, persistence.
+run('P=initial();P.duration=30;P.subtitles=[{sid:"one",start:0,end:1,text:"測試一",timingState:"estimated"},{sid:"two",start:3,end:4,text:"測試二",timingState:"timed"},{sid:"three",start:9,end:10,text:"測試三",timingState:"estimated"}];resetSyncQueue();updateProjectUI()');
+run('let aiDemo=aiPlan(P.subtitles,[{index:0,status:"candidate",start:.5,end:1.5,coverage:1},{index:1,status:"candidate",start:1,end:2,coverage:1},{index:2,status:"unmatched",coverage:0}],{start:5,length:15},30)');
+assert.equal(run('aiDemo.proposed[0].start'),5.5);
+assert.equal(run('aiDemo.fixed'),1);
+assert.equal(run('aiDemo.unmatched[0]'),"three");
+run('applyAiPlan(aiDemo)');
+assert.equal(run('P.subtitles.find(q=>q.sid==="one").start'),5.5);
+assert.equal(run('P.subtitles.find(q=>q.sid==="one").text'),"測試一");
+assert.equal(run('P.subtitles.find(q=>q.sid==="two").start'),3);
+assert.equal(run('P.subtitles.find(q=>q.sid==="three").timingState'),"ai-unmatched");
+assert.equal(run('normalProject(P).subtitles.find(q=>q.text==="測試一").timingState'),"ai-candidate");
+run('undoSync()');assert.equal(run('P.subtitles.find(q=>q.sid==="one").start'),0);
+assert.equal(run('P.subtitles.find(q=>q.sid==="three").timingState'),"estimated");
+assert.equal(run('aiPlan(P.subtitles,[{index:0,status:"candidate",start:2.5,end:3.5,coverage:1},{index:1,status:"unmatched"},{index:2,status:"candidate",start:14,end:20,coverage:1}],{start:0,length:15},30).proposed.length'),0);
+assert.throws(()=>run('aiPlan(P.subtitles,[],{start:0,length:15},30)'));
+console.log("PASS: V1.4 AI candidate mapping, timing-state persistence, manual protection, rollback and bounds/conflict rejection");
+
 (async()=>{
   const utf8=new TextEncoder().encode("測試");context.testUtf8={arrayBuffer:async()=>utf8.buffer};assert.equal(await run("decodeSubtitleFile(testUtf8)"),"測試");
   let queued=[];

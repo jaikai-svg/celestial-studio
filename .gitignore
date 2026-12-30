@@ -15,3 +15,7 @@ node_modules/
 *.webp
 *.gif
 .DS_Store
+.venv/
+ai/models/
+__pycache__/
+*.pyc
