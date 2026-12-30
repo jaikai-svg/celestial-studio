@@ -30,7 +30,7 @@ header{gap:5px;flex-wrap:wrap;min-height:43px}.brand{flex:0 0 auto}.tools{margin
 @media(max-width:1060px){.workspacebar .recovery{display:none}.tools button{font-size:11px;padding:5px 6px}.brand small{display:none}.timeline-tools .desc{display:none}}
 /* V1.2.1: explicit grid rows eliminate the flexible blank project-name row.
    The canvas viewport owns every remaining pixel; zoom is preview-only. */
-.layout>.panel.previewDock{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:minmax(0,1fr);align-items:stretch;min-height:0;min-width:0}
+.layout>.panel.previewDock{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);align-items:stretch;min-height:0;min-width:0}
 .layout>.panel.previewDock>.body{flex:0 0 auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;padding:5px 8px;grid-row:4;align-self:start}
 .layout>.panel.previewDock>.body .row{flex-wrap:nowrap}
 .previewDock>.preview{display:flex;flex-direction:column;min-height:0!important;overflow:hidden;grid-row:2;padding:5px}
@@ -48,7 +48,7 @@ header{gap:5px;flex-wrap:wrap;min-height:43px}.brand{flex:0 0 auto}.tools{margin
 /* V1.3 lyric-production workflow */
 .syncPanel .syncCurrent{border:1px solid #395e88;background:linear-gradient(140deg,#21364d,#172335);border-radius:9px;padding:10px;margin:8px 0}.syncPanel .syncLyric{font-size:17px;font-weight:700;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.syncPanel .syncNext{font-size:12px;line-height:1.4;color:#9fb2c9;margin-top:7px;overflow-wrap:anywhere}.syncPanel .syncClock{font:17px monospace;color:#7be2d7;display:flex;justify-content:space-between;align-items:center}.syncPanel .row{gap:5px;margin:5px 0}.syncPanel button{font-size:11px;padding:6px 7px}.syncPanel .stamp{background:#2f6db9;font-size:13px;font-weight:700;flex:1;padding:10px 6px}.syncPanel .stamp.end{background:#346b68}.syncPanel .continuous{width:100%;font-weight:700;padding:9px;margin:5px 0}.syncPanel .syncStats{color:#91d9c9;font-size:11px;padding:6px 0}.syncPanel .syncWarning{color:#ffce91;font-size:11px;white-space:pre-wrap;line-height:1.45}.syncPanel .syncAnchor{font:11px monospace;color:#a8c1e4;white-space:pre-wrap;line-height:1.5}.syncPanel .section{border-bottom:1px solid var(--line);padding-bottom:8px}.syncPanel .note{font-size:11px;color:var(--muted);line-height:1.5}.songDialog{display:none;position:fixed;inset:0;background:#060a14cc;z-index:1200;align-items:center;justify-content:center;padding:16px}.songDialog.show{display:flex}.songCard{width:520px;max-width:100%;max-height:90vh;overflow:auto;background:#182433;border:1px solid #57799a;padding:18px;border-radius:12px}.songCard h3{margin:0 0 10px;color:#b5d7ff}.songCard textarea{min-height:160px;resize:vertical}.songCard .row{margin:10px 0;justify-content:flex-end}.songCard label.switch{margin:10px 0;color:var(--muted)}.syncStatusTag{font-size:10px;border-radius:4px;background:#2b4653;color:#98e4d7;padding:2px 5px;margin-left:5px}.syncStatusTag.pending{background:#473a2c;color:#ffd59b}.tabs button{white-space:nowrap}.subtitleTools{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}.subtitleTools button{font-size:11px;padding:5px 6px}
 </style></head><body>
-<header><div class="brand">仙音製所 <span class="pill">V1.4.1</span><small>CELESTIAL STUDIO · MUSIC VIDEO EDITOR</small></div><div class="tools"><button id="new">新專案</button><button id="nextSong" title="保存目前版型，快速建立下一首歌">下一首歌</button><button id="open">開啟專案</button><button id="save">儲存專案</button><button id="styleImport">套用舊專案／風格</button><button id="styleExport">儲存風格</button><button id="quickExport" title="從目前播放頭試輸出 10 秒">試輸出10s</button><button class="primary" id="export">輸出影片</button></div></header><div class="workspacebar"><div class="dock-buttons"><span class="modeLabel">工作台</span><button id="dockLeft" title="顯示／隱藏素材與圖層">素材／圖層</button><button id="dockRight">屬性／字幕</button><button id="dockTime">時間軸</button><button id="modeSubs">字幕模式</button><button id="modeSync">歌詞對拍</button><button id="modeView">純預覽</button><button id="resetLayout">還原版面</button></div><div class="quick-actions"><span id="saveIndicator" class="ready">新專案</span><span id="recoveryIndicator" class="recovery">本機草稿</span><button id="restoreDraft">復原草稿</button><button id="importBatch">多檔匯入</button><button id="helpKeys">快捷鍵</button></div></div>
+<header><div class="brand">仙音製所 <span class="pill">V1.4.2</span><small>CELESTIAL STUDIO · MUSIC VIDEO EDITOR</small></div><div class="tools"><button id="new">新專案</button><button id="nextSong" title="保存目前版型，快速建立下一首歌">下一首歌</button><button id="open">開啟專案</button><button id="save">儲存專案</button><button id="styleImport">套用舊專案／風格</button><button id="styleExport">儲存風格</button><button id="quickExport" title="從目前播放頭試輸出 10 秒">試輸出10s</button><button class="primary" id="export">輸出影片</button></div></header><div class="workspacebar"><div class="dock-buttons"><span class="modeLabel">工作台</span><button id="dockLeft" title="顯示／隱藏素材與圖層">素材／圖層</button><button id="dockRight">屬性／字幕</button><button id="dockTime">時間軸</button><button id="modeSubs">字幕模式</button><button id="modeSync">歌詞對拍</button><button id="autoAlignMain" class="primary" title="匯入歌曲與原詞後一鍵對齊">AI 自動對齊</button><button id="modeView">純預覽</button><button id="resetLayout">還原版面</button></div><div class="quick-actions"><span id="saveIndicator" class="ready">新專案</span><span id="recoveryIndicator" class="recovery">本機草稿</span><button id="restoreDraft">復原草稿</button><button id="importBatch">多檔匯入</button><button id="helpKeys">快捷鍵</button></div></div>
 <div id="exportbox" class="exportbox"><div class="row"><strong id="exportLabel">輸出中</strong><button id="cancelExport" class="danger small">取消輸出</button></div><progress id="progress" max="1" value="0"></progress><div class="muted">輸出時請保持此視窗在前景，勿關閉或切換分頁。影片以實際播放時間錄製。</div></div>
 <main class="layout">
 <aside class="panel leftDock" id="leftPanel"><h2 class="moduleHeader"><span>01　匯入與圖層</span><button id="hideLeft" title="隱藏素材模組">‹ 隱藏</button></h2><div class="body">
@@ -56,24 +56,25 @@ header{gap:5px;flex-wrap:wrap;min-height:43px}.brand{flex:0 0 auto}.tools{margin
 <div class="section"><h3>影片設定</h3><div class="grid2"><div class="field"><label>畫布</label><select id="ratio"><option value="16:9">YouTube 16:9</option><option value="9:16">Shorts 9:16</option><option value="1:1">方形 1:1</option></select></div><div class="field"><label>輸出畫質</label><select id="quality"><option value="1080">1080p</option><option value="720">720p</option></select></div><div class="field"><label>長度 (秒，0 自動)</label><input id="duration" type="number" min="0" step=".1" value="0"></div><div class="field"><label>幀率</label><select id="fps"><option>30</option><option>24</option></select></div></div></div>
 <div class="section"><h3>圖層（上方位於前景）</h3><div class="listactions"><button id="addText">＋文字</button><button id="addImage">＋圖片</button><button id="addMask">＋遮罩</button><button id="addViz">＋音樂特效</button></div><div id="layers"></div><div class="listactions"><button id="up">↑ 上移</button><button id="down">↓ 下移</button><button id="clone" title="在原位置複製選取圖層／字幕 (Ctrl+D)">複製</button><button id="deleteLayer" class="danger" title="刪除選取圖層 (Delete)">刪除</button></div></div>
 <div class="muted">字幕為獨立最上層。選取任意圖層後，在右側直接調整；可拖曳預覽中的文字或圖片位置。</div></div></aside>
-<div class="dock-grip" id="leftGrip" title="拖曳調整左側模組寬度"></div><section class="panel previewDock" id="previewPanel"><h2 class="moduleHeader"><span>02　即時預覽</span><span class="previewHeaderActions"><select id="previewZoom" title="僅放大預覽，不影響輸出或圖片縮放"><option value="1">適合視窗</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select><button id="expandWork" title="顯示／隱藏其他模組以放大預覽">⤢ 放大工作區</button><button id="fullPreview" title="全螢幕預覽 (F)">⛶ 全螢幕</button></span></h2><div class="preview"><div class="previewhead"><span id="canvasLabel">1920 × 1080</span><span id="captionNow" class="captionNow">目前無字幕</span></div><div class="canvas-frame" id="canvasFrame"><div class="canvas-stage" id="canvasStage"><canvas id="canvas" width="1920" height="1080"></canvas><div id="resizeBox"><i class="resizeGrip" data-corner="tl"></i><i class="resizeGrip" data-corner="tr"></i><i class="resizeGrip" data-corner="bl"></i><i class="resizeGrip" data-corner="br"></i></div></div></div><div class="previewhelp">拖曳移動；圖片四角可拉伸（Shift 等比例）。</div></div><div class="controls"><button id="play">▶ 播放</button><button id="stop">■</button><button id="prevCue" title="上一句字幕 (Alt+←)">‹句</button><button id="nextCue" title="下一句字幕 (Alt+→)">句›</button><button id="loopCue" title="循環選取片段 (L)">↻</button><input type="range" id="seek" min="0" max="15" step=".01" value="0"><input id="seekTime" type="text" value="00:00.000" title="輸入 mm:ss.mmm 定位"><span class="time" id="clock">00:00 / 00:15</span></div><div class="body"><div class="row"><input id="projectName" value="我的音樂影片" placeholder="專案名稱"></div></div></section>
+<div class="dock-grip" id="leftGrip" title="拖曳調整左側模組寬度"></div><section class="panel previewDock" id="previewPanel"><h2 class="moduleHeader"><span>02　即時預覽</span><span class="previewHeaderActions"><select id="previewZoom" title="僅放大預覽，不影響輸出或圖片縮放"><option value="1">適合視窗</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select><button id="expandWork" title="顯示／隱藏其他模組以放大預覽">⤢ 放大工作區</button><button id="fullPreview" title="全螢幕預覽 (F)">⛶ 全螢幕</button></span></h2><div class="preview"><div class="previewhead"><span id="canvasLabel">1920 × 1080</span><span id="captionNow" class="captionNow">目前無字幕</span></div><div class="canvas-frame" id="canvasFrame"><div class="canvas-stage" id="canvasStage"><canvas id="canvas" width="1920" height="1080"></canvas><div id="resizeBox"><i class="resizeGrip" data-corner="tl"></i><i class="resizeGrip" data-corner="tr"></i><i class="resizeGrip" data-corner="bl"></i><i class="resizeGrip" data-corner="br"></i></div></div></div><div class="previewhelp">拖曳移動；圖片四角可拉伸（Shift 等比例）。</div></div><div class="controls"><button id="play">▶ 播放</button><button id="stop">■</button><button id="prevCue" title="上一句字幕 (Alt+←)">‹句</button><button id="nextCue" title="下一句字幕 (Alt+→)">句›</button><button id="loopCue" title="循環選取片段 (L)">↻</button><input type="range" id="seek" min="0" max="15" step=".01" value="0"><input id="seekTime" type="text" value="00:00.000" title="輸入 mm:ss.mmm 定位"><span class="time" id="clock">00:00 / 00:15</span></div></section>
 <div class="dock-grip" id="rightGrip" title="拖曳調整右側模組寬度"></div><aside class="panel rightDock" id="rightPanel"><h2 class="moduleHeader"><span>03　屬性與字幕</span><button id="hideRight" title="隱藏屬性模組">隱藏 ›</button></h2><div class="tabs"><button id="tabLayer" class="sel">圖層屬性</button><button id="tabStyle">字幕風格</button><button id="tabSub">字幕時間</button><button id="tabSync">對拍</button></div><div id="propLayer" class="body scroll"></div><div id="propStyle" class="body scroll hidden"></div><div id="propSub" class="body hidden"><div class="subtitleTools"><button id="pasteLyrics">貼上純文字歌詞</button><button id="subCheck">檢查時間碼</button><button id="openSync">進入對拍／AI</button></div><div class="row"><button id="subAdd" class="small">＋新增</button><button id="subDelete" class="danger small">刪除</button><button id="subExport" class="small">匯出 SRT</button></div><div class="row" style="margin:8px 0"><input id="shiftValue" type="number" step=".1" value="0.2" title="秒"><button id="shiftBack">全體提前</button><button id="shiftForward">全體延後</button></div><div class="grid2"><div class="field"><label>開始（秒）</label><input id="subStart" type="number" step=".001" min="0"></div><div class="field"><label>結束（秒）</label><input id="subEnd" type="number" step=".001" min="0"></div></div><textarea id="subText" rows="3" placeholder="選取字幕後可直接修改"></textarea><div class="muted" id="subCount"></div><div class="scroll" id="subList" style="max-height:25vh"></div></div>
 <div id="propSync" class="body scroll syncPanel hidden">
-<div class="section"><div class="row"><button id="syncPaste">＋貼上歌詞</button><button id="syncImport">匯入 SRT</button></div><div class="field"><label>對拍目標</label><select id="syncSelect"></select></div>
-<div class="section"><h3>AI 自動對齊（本機）</h3><div class="note">先匯入音樂及原詞。AI 比對實際歌聲，只提供時間候選，不改原詞；未對齊保留原時間。</div><div class="row"><button id="aiAlign" class="primary">自動對齊</button><button id="aiCancel" disabled>停止</button></div><div id="aiStatus" class="syncWarning">AI 模式需使用 Start_Celestial_AI.bat；手動模式不受影響。</div><div class="row"><button id="aiReview">下一待校正句</button></div></div>
+<div class="section"><h3>AI 一鍵歌詞對齊</h3><div class="row"><button id="syncPaste">貼上歌詞</button><button id="syncImport">匯入 SRT</button></div><div class="row"><button id="aiAlign" class="primary" style="flex:1">一鍵自動對齊</button><button id="aiCancel" disabled>停止</button></div><div id="aiStatus" class="syncWarning" aria-live="polite">匯入音樂和歌詞後按一下，即分析並套用候選時間。可 Ctrl+Z 復原。</div><div class="row"><button id="aiReview">檢查待校正句</button></div><div id="syncStats" class="syncStats"></div></div>
+<details id="manualSync"><summary style="cursor:pointer;padding:8px 0;color:var(--accent)">手動校正／進階對拍</summary><div class="section"><div class="field"><label>對拍目標</label><select id="syncSelect"></select></div>
 <div class="syncCurrent"><div class="syncClock"><span id="syncClock">00:00.000</span><span class="pill" id="syncIndex">0 / 0</span></div><div id="syncLyric" class="syncLyric">請匯入 SRT 或貼上歌詞</div><div class="syncNext" id="syncNext"></div><div class="note" id="syncRange"></div></div>
 <div class="row"><button id="syncPrev">上一句</button><button id="syncReplay">重聽這句</button><button id="syncNextBtn">下一句</button></div>
 <div class="row"><button class="stamp" id="stampStart">A　標記起點</button><button class="stamp end" id="stampEnd">D　標記終點</button></div>
 <button class="continuous" id="stampContinuous">Enter　連續打點（下一句開始）</button>
 <div class="row"><button id="syncUndo" title="與 Ctrl+Z 共用復原紀錄">復原上次操作</button><button id="syncPlay">播放／暫停</button></div>
 <div class="grid2"><div class="field"><label>按鍵補償（ms）</label><input id="stampOffset" type="number" value="0" step="10" min="-1000" max="1000"></div><div class="field"><label>連續句間留白（ms）</label><input id="stampGap" type="number" value="80" step="10" min="0" max="1000"></div></div>
-<div class="note">播放歌曲，唱到該句時按 A；唱完按 D 會前進下一句。若歌詞連續，可用 Enter 依序標記句首。只有手動完成起訖才顯示已對拍。</div><div id="syncStats" class="syncStats"></div></div>
+<div class="note">唱到句首按 A、句尾按 D；Enter 連續打點。只有手動完成起訖才顯示已對拍。</div></div>
 <div class="section"><h3>兩點校準（整份字幕）</h3><div class="note">將播放頭移到實際唱出所選句子的時間，再記錄 A／B 校準點。只有 A 可做全域偏移；兩點可修正時間漂移。</div><div class="row"><button id="anchorA">記錄校準 A</button><button id="anchorB">記錄校準 B</button></div><div id="anchorInfo" class="syncAnchor">尚未設定</div><div class="row"><button id="applyAnchors">套用校準</button><button id="clearAnchors">清空</button></div></div>
-<div class="section"><h3>字幕驗收</h3><button id="runCheck">檢查重疊／過短／超出影片</button><div id="syncWarnings" class="syncWarning">尚未檢查</div><button id="jumpIssue">跳到第一個問題</button><button id="syncExport">匯出 SRT</button></div></div></aside>
+<div class="section"><h3>字幕驗收</h3><button id="runCheck">檢查重疊／過短／超出影片</button><div id="syncWarnings" class="syncWarning">尚未檢查</div><button id="jumpIssue">跳到第一個問題</button><button id="syncExport">匯出 SRT</button></div></details></div></aside>
 </main>
-<div class="timelineGrip" id="timeGrip" title="拖曳調整時間軸高度"></div><section class="panel footer" id="timelinePanel"><h2><span>04　時間軸　<span class="multiBadge" id="selectionCount">未選取</span></span><span class="timeline-tools"><button id="hideTime" title="隱藏時間軸">收合 ▾</button><span class="desc">Ctrl/Shift 多選 · Delete 刪除 · Ctrl+C/V 貼到播放頭</span><button id="selectAllSubs">全選字幕</button><label><input id="snap" type="checkbox" checked>吸附</label><label>縮放 <input id="timelineZoom" type="range" min="1" max="8" step=".5" value="1"></label></span></h2><div class="body"><div class="timeline-view" id="timelineView"><div class="timeline" id="timeline" tabindex="0" aria-label="剪輯時間軸"><div class="ruler" id="ruler"></div><div id="tracks"></div><div class="playhead" id="playhead"></div></div></div></div></section>
+<div class="timelineGrip" id="timeGrip" title="拖曳調整時間軸高度"></div><section class="panel footer" id="timelinePanel"><h2><span>04　時間軸　<span class="multiBadge" id="selectionCount">未選取</span></span><span class="timeline-tools"><button id="hideTime" title="隱藏時間軸">收合 ▾</button><span class="desc">上下拖曳換軌 · Ctrl/Shift 多選 · Delete 刪除</span><button id="selectAllSubs">全選字幕</button><label><input id="snap" type="checkbox" checked>吸附</label><label>縮放 <input id="timelineZoom" type="range" min="1" max="8" step=".5" value="1"></label></span></h2><div class="body"><div class="timeline-view" id="timelineView"><div class="timeline" id="timeline" tabindex="0" aria-label="剪輯時間軸"><div class="ruler" id="ruler"></div><div id="tracks"></div><div class="playhead" id="playhead"></div></div></div></div></section>
 <div id="status" class="status">就緒 · 全部處理在本機，不需上傳素材。</div>
-<div class="dropzone" id="dropzone"><div><strong>放開以匯入素材</strong><p>音樂、封面／圖片、SRT 字幕 · 可一次拖入多個檔案</p></div></div><div class="helpDialog" id="helpDialog"><div class="helpCard"><button id="closeHelp">關閉</button><h3>工作台快捷鍵</h3><dl><dt>Space</dt><dd>播放／暫停</dd><dt>← / →</dt><dd>前後移動 0.1 秒</dd><dt>Shift + ← / →</dt><dd>前後移動 1 秒</dd><dt>Alt + ← / →</dt><dd>上一句／下一句字幕</dd><dt>F</dt><dd>全螢幕預覽，Esc 離開</dd><dt>L</dt><dd>循環選取片段</dd><dt>Ctrl + S</dt><dd>儲存專案</dd><dt>Delete</dt><dd>刪除所有選取片段，不移動其他片段</dd><dt>Ctrl + Z</dt><dd>逐步復原剪輯操作</dd><dt>Ctrl + Y / Ctrl + Shift + Z</dt><dd>重做</dd><dt>Ctrl + C / V</dt><dd>複製選取片段／貼到播放頭，保留相對時間</dd><dt>Ctrl + A</dt><dd>全選時間軸</dd><dt>Ctrl / Shift + 點選</dt><dd>多選時間軸片段</dd><dt>Ctrl + D</dt><dd>原位置複製選取字幕／圖層</dd><dt>Home / End</dt><dd>開頭／結尾</dd></dl><p class="muted">在文字輸入欄中不會觸發剪輯快捷鍵。所有素材均在本機處理。</p></div></div><div class="songDialog" id="lyricDialog"><div class="songCard"><h3>貼上純文字歌詞</h3><p class="muted">一行一句，可保留換行。會依範圍建立暫估時間，必須再聽歌對拍。</p><textarea id="lyricsPasteArea" placeholder="每行一句歌詞"></textarea><div class="grid2"><div class="field"><label>估算開始秒</label><input id="lyricStart" type="number" min="0" step=".01" value="0"></div><div class="field"><label>估算結束秒</label><input id="lyricEnd" type="number" min=".1" step=".01" value="15"></div></div><div class="row"><button id="cancelLyrics">取消</button><button id="createLyrics" class="primary">建立暫估字幕</button></div></div></div><div class="songDialog" id="nextSongDialog"><div class="songCard"><h3>以目前版型建立下一首歌</h3><p class="muted">保留畫布、字型、位置、遮罩、動態頻譜及動畫。清除上一首歌的音樂與字幕，換新封面。不會修改原本儲存的專案。</p><div class="field"><label>新歌名／專案名稱</label><input id="newSongName" placeholder="新歌名"></div><div class="field"><label>將新歌名套到</label><select id="newTitleLayer"></select></div><label class="switch"><input id="keepImageAssets" type="checkbox">保留額外圖片素材（如廠牌 Logo；舊封面仍清除）</label><label class="switch"><input id="keepLayerTimes" type="checkbox">保留舊圖層開始／結束秒數（適合同長度影片）</label><label class="switch"><input id="saveOldSong" type="checkbox" checked>先下載目前完整專案備份</label><div class="row"><button id="cancelNextSong">取消</button><button id="confirmNextSong" class="primary">建立下一首歌</button></div></div></div><input class="hidden" id="fileReplaceImage" type="file" accept="image/*"><input class="hidden" id="fileBatch" type="file" multiple accept="audio/*,image/*,.srt,.mp3,.wav,.m4a,.flac"><input class="hidden" type="file" id="fileAudio" accept="audio/*,.mp3,.wav,.m4a"><input class="hidden" type="file" id="fileBg" accept="image/*"><input class="hidden" type="file" id="fileImage" accept="image/*"><input class="hidden" type="file" id="fileSrt" accept=".srt,text/plain"><input class="hidden" type="file" id="fileOpen" accept=".json,.celestial"><input class="hidden" type="file" id="fileStyle" accept=".json,.celestial">
+<div class="dropzone" id="dropzone"><div><strong>放開以匯入素材</strong><p>音樂、封面／圖片、SRT 字幕 · 可一次拖入多個檔案</p></div></div><div class="helpDialog" id="helpDialog"><div class="helpCard"><button id="closeHelp">關閉</button><h3>工作台快捷鍵</h3><dl><dt>Space</dt><dd>播放／暫停</dd><dt>← / →</dt><dd>前後移動 0.1 秒</dd><dt>Shift + ← / →</dt><dd>前後移動 1 秒</dd><dt>Alt + ← / →</dt><dd>上一句／下一句字幕</dd><dt>F</dt><dd>全螢幕預覽，Esc 離開</dd><dt>L</dt><dd>循環選取片段</dd><dt>Ctrl + S</dt><dd>儲存專案</dd><dt>Delete</dt><dd>刪除所有選取片段，不移動其他片段</dd><dt>Ctrl + Z</dt><dd>逐步復原剪輯操作</dd><dt>Ctrl + Y / Ctrl + Shift + Z</dt><dd>重做</dd><dt>Ctrl + C / V</dt><dd>複製選取片段／貼到播放頭，保留相對時間</dd><dt>Ctrl + A</dt><dd>全選時間軸</dd><dt>Ctrl / Shift + 點選</dt><dd>多選時間軸片段</dd><dt>Ctrl + D</dt><dd>原位置複製選取字幕／圖層</dd><dt>Home / End</dt><dd>開頭／結尾</dd></dl><p class="muted">在文字輸入欄中不會觸發剪輯快捷鍵。所有素材均在本機處理。</p></div></div><div class="songDialog" id="lyricDialog"><div class="songCard"><h3>貼上純文字歌詞</h3><p class="muted">一行一句，含實際重複唱過的副歌。AI 模式可直接對齊；一般模式可建立暫估字幕。</p><textarea id="lyricsPasteArea" placeholder="每行一句歌詞"></textarea><div class="grid2"><div class="field"><label>估算開始秒</label><input id="lyricStart" type="number" min="0" step=".01" value="0"></div><div class="field"><label>估算結束秒</label><input id="lyricEnd" type="number" min=".1" step=".01" value="15"></div></div><div class="row"><button id="cancelLyrics">取消</button><button id="createLyrics">只建立暫估字幕</button><button id="createAndAlign" class="primary">貼上並自動對齊</button></div></div></div><div class="songDialog" id="nextSongDialog"><div class="songCard"><h3>以目前版型建立下一首歌</h3><p class="muted">保留畫布、字型、位置、遮罩、動態頻譜及動畫。清除上一首歌的音樂與字幕，換新封面。不會修改原本儲存的專案。</p><div class="field"><label>新歌名／專案名稱</label><input id="newSongName" placeholder="新歌名"></div><div class="field"><label>將新歌名套到</label><select id="newTitleLayer"></select></div><label class="switch"><input id="keepImageAssets" type="checkbox">保留額外圖片素材（如廠牌 Logo；舊封面仍清除）</label><label class="switch"><input id="keepLayerTimes" type="checkbox">保留舊圖層開始／結束秒數（適合同長度影片）</label><label class="switch"><input id="saveOldSong" type="checkbox" checked>先下載目前完整專案備份</label><div class="row"><button id="cancelNextSong">取消</button><button id="confirmNextSong" class="primary">建立下一首歌</button></div></div></div><input class="hidden" id="fileReplaceImage" type="file" accept="image/*"><input class="hidden" id="fileBatch" type="file" multiple accept="audio/*,image/*,.srt,.mp3,.wav,.m4a,.flac"><input class="hidden" type="file" id="fileAudio" accept="audio/*,.mp3,.wav,.m4a"><input class="hidden" type="file" id="fileBg" accept="image/*"><input class="hidden" type="file" id="fileImage" accept="image/*"><input class="hidden" type="file" id="fileSrt" accept=".srt,text/plain"><input class="hidden" type="file" id="fileOpen" accept=".json,.celestial"><input class="hidden" type="file" id="fileStyle" accept=".json,.celestial">
+<div class="songDialog" id="outputDialog"><div class="songCard"><h3 id="outputTitle">儲存</h3><div class="field"><label>檔案名稱</label><input id="outputName" type="text" placeholder="輸入檔名"></div><div class="note muted" id="outputExtension"></div><div class="field"><label>存檔位置</label><div id="outputLocation" class="muted"></div></div><div class="row"><button id="cancelOutput">取消</button><button id="confirmOutput" class="primary">選擇位置並儲存</button></div></div></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), C=$("canvas"),ctx=C.getContext("2d"),clone=x=>JSON.parse(JSON.stringify(x)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -122,7 +123,7 @@ function pause(){if(playing){position=clamp(startPos+(performance.now()-startedA
 async function startPlay(){if(recording)return;if(playing){pause();return}if(position>=duration()-.02)position=0;let loop=loopSpan();if(loop&&(position<loop.start||position>=loop.end-.005))position=loop.start;const ac=ensureAudio();await ac.resume();startPos=position;startedAt=performance.now();playing=true;$("play").textContent="Ⅱ 暫停";scheduleAudio(ac.destination,position);let token=++renderToken;function tick(now){if(!playing||token!==renderToken)return;let t=startPos+(now-startedAt)/1000;let loop=loopSpan();if(loop&&t>=loop.end){pause();updateTime(loop.start);startPlay();return}if(t>=duration()){pause();updateTime(duration());return}updateTime(t);requestAnimationFrame(tick)}requestAnimationFrame(tick)}
 function seek(t){if(recording)return;let was=playing;pause();updateTime(t);if(was)startPlay()}
 function safeNum(v,f=0){return Number.isFinite(Number(v))?Number(v):f}
-function updateProjectUI(){markChanged();cleanSelection();let [w,h]=canvasSize();C.width=w;C.height=h;$("canvasLabel").textContent=w+" × "+h;$("ratio").value=P.ratio;$("quality").value=P.quality;$("fps").value=P.fps;$("duration").value=P.duration;$("projectName").value=P.name;$("seek").max=duration();let bg=P.layers.find(l=>l.type==="background");$("assets").textContent="音樂："+(P.audio?.name||"未匯入")+(audioBuffer?" · "+hh(audioBuffer.duration):"")+"\n封面："+(bg?.name&&bg.data?bg.name:"未匯入")+"\n字幕："+P.subtitles.length+" 句";$("assets").style.whiteSpace="pre-line";renderLayers();drawTimeline();renderProperties();renderSubList();updateTime(position);fitPreview()}
+function updateProjectUI(){markChanged();cleanSelection();let [w,h]=canvasSize();C.width=w;C.height=h;$("canvasLabel").textContent=w+" × "+h;$("ratio").value=P.ratio;$("quality").value=P.quality;$("fps").value=P.fps;$("duration").value=P.duration;$("seek").max=duration();let bg=P.layers.find(l=>l.type==="background");$("assets").textContent="音樂："+(P.audio?.name||"未匯入")+(audioBuffer?" · "+hh(audioBuffer.duration):"")+"\n封面："+(bg?.name&&bg.data?bg.name:"未匯入")+"\n字幕："+P.subtitles.length+" 句";$("assets").style.whiteSpace="pre-line";renderLayers();drawTimeline();renderProperties();renderSubList();updateTime(position);fitPreview()}
 function addField(root,obj,k,label,opts={}){let box=document.createElement("div");box.className="field";let lab=document.createElement("label");lab.textContent=label;box.append(lab);let el=document.createElement(opts.options?"select":opts.area?"textarea":"input");el.dataset.key=k;if(opts.options){for(let p of opts.options){let [v,t]=Array.isArray(p)?p:[p,p],op=document.createElement("option");op.value=v;op.textContent=t;el.append(op)}}else if(opts.area){el.rows=opts.rows||3}else{el.type=opts.type||"number";if(opts.min!=null)el.min=opts.min;if(opts.max!=null)el.max=opts.max;if(opts.step!=null)el.step=opts.step}
  el.value=obj[k]??opts.default??"";if(el.type==="checkbox")el.checked=obj[k]!==false;
  el.addEventListener("focus",beginEdit);el.addEventListener("blur",closeHistoryGroup);el.addEventListener("input",()=>{if(recording)return;let val=el.type==="checkbox"?el.checked:(el.type==="number"||el.type==="range")?safeNum(el.value):el.value;if(typeof val==="number"){if(opts.min!=null)val=Math.max(opts.min,val);if(opts.max!=null)val=Math.min(opts.max,val)}obj[k]=val;applyMultiProperty(obj,k,val);render(position);markChanged(el);if(k==="name"||k==="visible")renderLayers();if(k==="start"||k==="end"||(obj===P.audio&&["offset","length"].includes(k))){drawTimeline();$("seek").max=duration();updateTime(position)}});box.append(el);root.append(box);return el}
@@ -142,7 +143,7 @@ function tabTo(t){tab=t;for(const [key,button,prop] of [["layer","tabLayer","pro
 function renderSubList(){P.subtitles.forEach(ensureSubId);let list=$("subList");list.replaceChildren();$("subCount").textContent=P.subtitles.length+" 句字幕";P.subtitles.forEach((s,i)=>{let d=document.createElement("div");d.className="subrow"+((selectedSub===i||selection.has("s:"+s.sid))?" active":"");let a=document.createElement("small");a.textContent=hh(s.start,true)+" → "+hh(s.end,true);let tag=document.createElement("span");tag.className="syncStatusTag"+(s.timingState==="timed"?"":" pending");tag.textContent=timingLabel(s.timingState);a.append(tag);let b=document.createElement("b");b.textContent=s.text;d.append(a,b);d.onclick=e=>{let key="s:"+ensureSubId(s);setSelection(key,e);showSelection(key);seek(s.start)};list.append(d)});let s=P.subtitles[selectedSub];for(let [id,k] of [["subStart","start"],["subEnd","end"],["subText","text"]]){$(id).value=s?.[k]??"";$(id).disabled=!s}renderSyncPanel()}
 function layerAdd(l){if(recording)return;beginEdit();P.layers.push(l);selected=l.id;selectedSub=-1;selection.clear();selection.add("l:"+l.id);anchorKey="l:"+l.id;updateProjectUI();tabTo("layer")}
 function newProject(){pause();selection.clear();analysisCache.clear();P=initial();audioBuffer=null;imageCache.clear();selected=P.layers[0].id;selectedSub=-1;position=0;updateProjectUI();status("已建立新專案")}
-function normalProject(raw){if(!raw||raw.version!==1||!Array.isArray(raw.layers)||!Array.isArray(raw.subtitles))throw new Error("不是相容的仙音製所 V1 專案");let d=initial();return {...d,...raw,ratio:["16:9","9:16","1:1"].includes(raw.ratio)?raw.ratio:"16:9",quality:[720,1080].includes(Number(raw.quality))?Number(raw.quality):1080,fps:[24,30].includes(Number(raw.fps))?Number(raw.fps):30,subtitleStyle:{...baseText(),...raw.subtitleStyle},subtitles:raw.subtitles.filter(s=>Number.isFinite(Number(s.start))&&Number(s.end)>Number(s.start)).map(s=>({start:Number(s.start),end:Number(s.end),text:String(s.text||""),timingState:["imported","estimated","start-marked","end-marked","timed","calibrated","adjusted","ai-candidate","ai-unmatched"].includes(s.timingState)?s.timingState:"imported"})),layers:raw.layers.filter(l=>["background","text","image","mask","visualizer"].includes(l.type)).map(l=>({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid(),scaleX:l.scaleX??100,scaleY:l.scaleY??100}))}}
+function normalProject(raw){if(!raw||raw.version!==1||!Array.isArray(raw.layers)||!Array.isArray(raw.subtitles))throw new Error("不是相容的仙音製所 V1 專案");let d=initial();return {...d,...raw,ratio:["16:9","9:16","1:1"].includes(raw.ratio)?raw.ratio:"16:9",quality:[720,1080].includes(Number(raw.quality))?Number(raw.quality):1080,fps:[24,30].includes(Number(raw.fps))?Number(raw.fps):30,subtitleStyle:{...baseText(),...raw.subtitleStyle},subtitles:raw.subtitles.filter(s=>Number.isFinite(Number(s.start))&&Number(s.end)>Number(s.start)).map(s=>({start:Number(s.start),end:Number(s.end),text:String(s.text||""),...(validLane(s.lane)?{lane:s.lane}:{}),timingState:["imported","estimated","start-marked","end-marked","timed","calibrated","adjusted","ai-candidate","ai-unmatched"].includes(s.timingState)?s.timingState:"imported"})),layers:raw.layers.filter(l=>["background","text","image","mask","visualizer"].includes(l.type)).map(l=>({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid(),scaleX:l.scaleX??100,scaleY:l.scaleY??100,lane:validLane(l.lane)?l.lane:undefined}))}}
 function exportStyle(){return {version:1,kind:"style",subtitleStyle:clone(P.subtitleStyle),layers:P.layers.filter(l=>l.type==="text"||l.type==="mask"||l.type==="visualizer").map(l=>({...l})),background:((l)=>l?{motion:l.motion,scale:l.scale,x:l.x,y:l.y,opacity:l.opacity,fit:l.fit,maskShape:l.maskShape,maskX:l.maskX,maskY:l.maskY,maskW:l.maskW,maskH:l.maskH,fade:l.fade,scaleX:l.scaleX,scaleY:l.scaleY}:null)(P.layers.find(l=>l.type==="background"))}}
 let styleOnly=false;
 function applyStyle(raw,only=false){if(raw.version!==1||!raw.subtitleStyle)throw new Error("不是仙音製所的風格或專案");P.subtitleStyle={...baseText(),...raw.subtitleStyle};if(only){updateProjectUI();status("已套用字幕樣式，原有圖層與字幕內容不變。");return}let ls=raw.layers||[];let bg=raw.background||ls.find(l=>l.type==="background");let currentBg=P.layers.find(l=>l.type==="background");if(bg&&currentBg){for(let k of ["motion","scale","x","y","opacity","fit","maskShape","maskX","maskY","maskW","maskH","fade","scaleX","scaleY"])if(bg[k]!=null)currentBg[k]=bg[k]}P.layers=P.layers.filter(l=>l.type!=="text"&&l.type!=="mask"&&l.type!=="visualizer");for(let l of ls.filter(l=>l.type==="text"||l.type==="mask"||l.type==="visualizer"))P.layers.push({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid()});selected=P.layers.at(-1)?.id;updateProjectUI();status("已套用字幕、文字、遮罩及封面動作風格，保留本專案音樂、SRT 和圖片。")}
@@ -154,31 +155,94 @@ fileBind("fileSrt","addSrt",async f=>{let wasSync=tab==="sync";let ss=parseSrt(a
 fileBind("fileOpen","open",async f=>{let raw=JSON.parse(await f.text());let next=normalProject(raw);await loadAudioData(next.audio?.data);P=next;selection.clear();analysisCache.clear();imageCache.clear();await allImagesReady();selected=P.layers.at(-1)?.id;selectedSub=P.subtitles.length?0:-1;position=0;updateProjectUI();status("已開啟 "+f.name)});
 fileBind("fileStyle","styleImport",async f=>{let only=styleOnly;styleOnly=false;applyStyle(JSON.parse(await f.text()),only)});$("styleImport").onclick=()=>{if(!recording){styleOnly=false;$("fileStyle").click()}};
 $("new").onclick=()=>{if(!recording&&confirm("建立新專案？請先儲存目前工作。"))newProject()};
-$("save").onclick=()=>{P.name=$("projectName").value;jsonFile(P,safeName(P.name)+".celestial.json");status("已下載完整專案（含素材）")};
-$("styleExport").onclick=()=>{jsonFile(exportStyle(),safeName(P.name)+"_風格.json");status("已下載風格，不含音訊與圖片")};
+$("save").onclick=()=>requestOutput("project");
+$("styleExport").onclick=()=>requestOutput("style");
 $("addText").onclick=()=>layerAdd(baseLayer("text",{...baseText(),name:"新文字",text:"歌名",y:50,size:7,motion:"reveal",fade:1.2}));
 $("addMask").onclick=()=>layerAdd(baseLayer("mask",{name:"新遮罩",maskMode:"vignette",color:"#000000",opacity:60,maskFeather:70}));
 $("up").onclick=()=>{let i=P.layers.findIndex(l=>l.id===selected);if(i>=0&&i<P.layers.length-1){[P.layers[i],P.layers[i+1]]=[P.layers[i+1],P.layers[i]];updateProjectUI()}};
 $("down").onclick=()=>{let i=P.layers.findIndex(l=>l.id===selected);if(i>0){[P.layers[i],P.layers[i-1]]=[P.layers[i-1],P.layers[i]];updateProjectUI()}};
 $("tabLayer").onclick=()=>tabTo("layer");$("tabStyle").onclick=()=>tabTo("style");$("tabSub").onclick=()=>tabTo("sub");
 for(let [id,k] of [["ratio","ratio"],["quality","quality"],["fps","fps"],["duration","duration"]])$(id).onchange=()=>{pause();P[k]=id==="ratio"?$(id).value:safeNum($(id).value);updateProjectUI()};
-$("projectName").onfocus=beginEdit;$("projectName").onblur=closeHistoryGroup;$("projectName").oninput=()=>{P.name=$("projectName").value;markChanged($("projectName"))};
 $("play").onclick=startPlay;$("stop").onclick=()=>{pause();updateTime(0)};$("seek").oninput=()=>seek(Number($("seek").value));
 $("subAdd").onclick=()=>{if(recording)return;beginEdit();let s={sid:uid(),start:position,end:position+2,text:"新字幕",timingState:"estimated"};P.subtitles.push(s);P.subtitles.sort((a,b)=>a.start-b.start);selection.clear();selection.add("s:"+s.sid);selectedSub=P.subtitles.indexOf(s);selected=null;anchorKey="s:"+s.sid;updateProjectUI()};
-$("subExport").onclick=()=>download(new Blob(["\uFEFF",srtString()],{type:"text/plain;charset=utf-8"}),safeName(P.name)+".srt");
+$("subExport").onclick=()=>requestOutput("srt");
 function shiftAll(delta){for(let s of P.subtitles){let length=s.end-s.start;s.start=Math.max(0,s.start+delta);s.end=s.start+length;if(delta!==0)s.timingState="adjusted"}updateProjectUI()}
 $("shiftBack").onclick=()=>shiftAll(-Math.abs(safeNum($("shiftValue").value)));$("shiftForward").onclick=()=>shiftAll(Math.abs(safeNum($("shiftValue").value)));
 for(let [id,k] of [["subStart","start"],["subEnd","end"],["subText","text"]])$(id).onchange=()=>{let s=P.subtitles[selectedSub];if(!s)return;if(k==="text")s.text=$(id).value;else{let q=Math.max(0,safeNum($(id).value));if(k==="start")s.start=Math.min(q,s.end-.001);else s.end=Math.max(q,s.start+.001)}P.subtitles.sort((a,b)=>a.start-b.start);selectedSub=P.subtitles.indexOf(s);updateProjectUI()};
+let pendingOutput=null;
+function outputBase(){let n=P.name?.trim();if(!n||n==="我的音樂影片"||n==="新音樂影片")n=P.audio?.name?.replace(/\.[^.]+$/,"")||"我的音樂影片";return safeName(n)}
+function outputSpec(mode){
+ let name=outputBase();
+ if(mode==="project")return {title:"儲存專案",name,ext:".celestial.json",mime:"application/json"};
+ if(mode==="style")return {title:"儲存風格",name:name+"_風格",ext:".json",mime:"application/json"};
+ if(mode==="srt")return {title:"匯出 SRT",name,ext:".srt",mime:"text/plain"};
+ if(!window.MediaRecorder||!C.captureStream)throw Error("此瀏覽器不支援影片錄製，請使用最新版 Edge 或 Chrome。");
+ let mime=supportedMimes()[0];if(!mime)throw Error("瀏覽器沒有可用的影片編碼器。");
+ let family=mime.includes("mp4")?"mp4":"webm";
+ return {title:mode==="preview"?"試輸出 10 秒":"輸出影片",name:name+(mode==="preview"?"_試輸出":""),ext:"."+family,mime:"video/"+family,family};
+}
+function outputFilename(base,ext){
+  let name=safeName(String(base||"").trim()).replace(/[ .]+$/,"");
+  if(name.toLowerCase().endsWith(ext.toLowerCase()))name=name.slice(0,-ext.length);
+  if(!name||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name))name="仙音製所";
+  return name+ext;
+}
+function canPickOutput(){return typeof window.showSaveFilePicker==="function"}
+function requestOutput(mode){
+  if(recording||pendingOutput)return Promise.resolve(false);
+  let spec;try{spec=outputSpec(mode)}catch(e){status(e.message);return Promise.resolve(false)}
+  pause();$("outputTitle").textContent=spec.title;$("outputName").value=spec.name;$("outputExtension").textContent="格式："+spec.ext;
+  $("outputLocation").textContent=canPickOutput()?"按下確認後可選擇 Windows 資料夾與檔名。":"此瀏覽器將使用下載設定（預設下載資料夾或詢問每個檔案的儲存位置）。";
+  $("confirmOutput").textContent=canPickOutput()?"選擇位置並"+(mode==="video"||mode==="preview"?"輸出":"儲存"):(mode==="video"||mode==="preview"?"開始輸出":"儲存");
+  $("confirmOutput").disabled=false;$("cancelOutput").disabled=false;$("outputDialog").classList.add("show");$("outputName").focus?.();
+  return new Promise(resolve=>{pendingOutput={mode,spec,project:P,resolve}});
+}
+function closeOutput(ok){let p=pendingOutput;pendingOutput=null;$("outputDialog").classList.remove("show");p?.resolve(ok)}
+async function writeOutputBlob(blob,filename,handle){
+ if(!handle){download(blob,filename);return}
+ let stream=await handle.createWritable();
+ try{await stream.write(blob);await stream.close()}catch(e){try{await stream.abort()}catch{}throw e}
+}
+async function finishOutput(){
+ let p=pendingOutput;if(!p||p.busy)return;
+ p.busy=true;$("confirmOutput").disabled=true;$("cancelOutput").disabled=true;
+ let filename=outputFilename($("outputName").value,p.spec.ext),handle=null;
+ try{
+   if(canPickOutput()){
+     try{handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:p.spec.title,accept:{[p.spec.mime]:[p.spec.ext===".celestial.json"?".json":p.spec.ext]}}]})}
+     catch(e){if(e.name==="AbortError")return;if(e.name==="SecurityError"||e.name==="NotSupportedError"){$("outputLocation").textContent="瀏覽器不允許選擇位置，改用一般下載。"}else throw e}
+   }
+   if(P!==p.project||recording)throw Error("專案已變更，請重新操作。");
+   if(handle?.name){let chosen=handle.name;if(!chosen.toLowerCase().endsWith(p.spec.ext.toLowerCase())&&!(p.mode==="project"&&chosen.toLowerCase().endsWith(".json")))throw Error("請保留正確的副檔名 "+p.spec.ext);filename=chosen}
+   if(p.mode==="video"||p.mode==="preview"){closeOutput(true);await startExport({preview:p.mode==="preview",filename,handle,family:p.spec.family});return}
+   let suffix=filename.toLowerCase().endsWith(p.spec.ext.toLowerCase())?p.spec.ext:".json",name=filename.slice(0,-suffix.length),blob,savedBefore=projectCopy(P);
+   if(p.mode==="project"){blob=new Blob([JSON.stringify({...P,name},null,2)],{type:"application/json"})}
+   else if(p.mode==="style")blob=new Blob([JSON.stringify(exportStyle(),null,2)],{type:"application/json"});
+   else blob=new Blob(["\uFEFF",srtString()],{type:"text/plain;charset=utf-8"});
+   await writeOutputBlob(blob,filename,handle);
+   let unchanged=P===p.project&&projectEqual(savedBefore,P);
+   if(p.mode==="project"&&unchanged){P.name=name;markChanged();markClean(handle?"已儲存專案":"已送交下載");queueDraft()}
+   status((handle?"已儲存 ":"已送交瀏覽器下載 ")+filename+(p.mode==="project"&&!unchanged?"；後續變更尚未儲存":""));closeOutput(true);
+ }catch(e){status("儲存失敗："+e.message);$("outputLocation").textContent=e.message}
+ finally{if(pendingOutput===p){p.busy=false;$("confirmOutput").disabled=false;$("cancelOutput").disabled=false}}
+}
+$("confirmOutput").onclick=finishOutput;
+$("cancelOutput").onclick=()=>{if(pendingOutput&&!pendingOutput.busy)closeOutput(false)};
+$("outputName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();finishOutput()}};
 function supportedMimes(){return ["video/mp4;codecs=avc1.42001f,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].filter(s=>MediaRecorder.isTypeSupported(s))}
-async function startExport(opts={}){if(recording)return;let test=opts.preview===true,exportStart=test&&position<duration()-.05?position:0,exportLockFields=[],captureStream=null;if(!window.MediaRecorder||!C.captureStream){alert("此瀏覽器不支援影片錄製，請使用新版 Edge 或 Chrome。");return}pause();try{await allImagesReady();let mimes=supportedMimes(),mime;if(!mimes.length)throw Error("瀏覽器沒有可用的影片編碼器");let ac=ensureAudio();await ac.resume();let dest=ac.createMediaStreamDestination(),video=C.captureStream(Number(P.fps)||30),stream=new MediaStream([...video.getVideoTracks(),...dest.stream.getAudioTracks()]);captureStream=stream;let chunks=[],d=test?Math.min(10,duration()-exportStart):duration(),origPos=position;for(let candidate of mimes){try{rec=new MediaRecorder(stream,{mimeType:candidate,videoBitsPerSecond:P.quality===1080?8500000:4500000,audioBitsPerSecond:192000});mime=candidate;break}catch{}}if(!rec){stream.getTracks().forEach(t=>t.stop());throw Error("影片編碼器初始化失敗")}let ext=mime.includes("mp4")?"mp4":"webm";cancelled=false;recording=true;$("exportbox").classList.add("show");$("export").disabled=true;$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+hh(d);$("progress").value=0;
+async function startExport(opts={}){if(recording)return;let test=opts.preview===true,exportStart=test&&position<duration()-.05?position:0,exportLockFields=[],captureStream=null;if(!window.MediaRecorder||!C.captureStream){alert("此瀏覽器不支援影片錄製，請使用新版 Edge 或 Chrome。");return}pause();try{await allImagesReady();let mimes=supportedMimes().filter(m=>!opts.family||m.includes(opts.family)),mime;if(!mimes.length)throw Error("瀏覽器沒有可用的影片編碼器");let ac=ensureAudio();await ac.resume();let dest=ac.createMediaStreamDestination(),video=C.captureStream(Number(P.fps)||30),stream=new MediaStream([...video.getVideoTracks(),...dest.stream.getAudioTracks()]);captureStream=stream;let chunks=[],d=test?Math.min(10,duration()-exportStart):duration(),origPos=position;for(let candidate of mimes){try{rec=new MediaRecorder(stream,{mimeType:candidate,videoBitsPerSecond:P.quality===1080?8500000:4500000,audioBitsPerSecond:192000});mime=candidate;break}catch{}}if(!rec){stream.getTracks().forEach(t=>t.stop());throw Error("影片編碼器初始化失敗")}let ext=mime.includes("mp4")?"mp4":"webm";cancelled=false;recording=true;$("exportbox").classList.add("show");$("export").disabled=true;$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+hh(d);$("progress").value=0;
  // Disable editing controls during capture to prevent inconsistent frames.
  let fields=exportLockFields=[...document.querySelectorAll("main button,main input,main select,main textarea,header button,.workspacebar button,.timeline-tools button,.timeline-tools input")].filter(e=>!e.disabled);fields.forEach(e=>e.disabled=true);
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{cancelled=true;status("輸出錯誤："+(e.error?.message||"編碼器失敗"));if(rec.state!=="inactive")rec.stop()};
- rec.onstop=()=>{stopSound();stream.getTracks().forEach(t=>t.stop());recording=false;fields.forEach(e=>e.disabled=false);$("export").disabled=false;$("exportbox").classList.remove("show");if(!cancelled&&chunks.length){let blob=new Blob(chunks,{type:rec.mimeType||mime});download(blob,safeName(P.name)+(test?"_試輸出":"")+"."+ext);status("已輸出 "+ext.toUpperCase()+"（"+(blob.size/1048576).toFixed(1)+" MB）")}else{status("輸出已取消或失敗")}updateTime(origPos);rec=null};
+ rec.onstop=async()=>{stopSound();stream.getTracks().forEach(t=>t.stop());let actual=rec.mimeType||mime,wasCancelled=cancelled;recording=false;fields.forEach(e=>e.disabled=false);$("export").disabled=false;$("exportbox").classList.remove("show");updateTime(origPos);rec=null;
+ if(!wasCancelled&&chunks.length){let blob=new Blob(chunks,{type:actual}),filename=opts.filename||safeName(P.name)+(test?"_試輸出":"")+"."+ext;
+   try{if(opts.handle)await writeOutputBlob(blob,filename,opts.handle);else download(blob,filename);status((opts.handle?"已儲存 ":"已送交瀏覽器下載 ")+ext.toUpperCase()+"（"+(blob.size/1048576).toFixed(1)+" MB）")}catch(e){status("影片存檔失敗："+e.message+"；改用瀏覽器下載副本。");download(blob,filename)}
+ }else status("輸出已取消或失敗");
+};
  updateTime(exportStart);rec.start(500);let zero=ac.currentTime;scheduleAudio(dest,exportStart);function tick(now){if(!recording||!rec||rec.state==="inactive")return;let t=ac.currentTime-zero;updateTime(exportStart+Math.min(d,t));$("progress").value=clamp(t/d,0,1);$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+Math.round(t/d*100)+"%";if(t>=d){rec.stop();return}requestAnimationFrame(tick)}requestAnimationFrame(tick)
  }catch(e){if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}else{rec=null;captureStream?.getTracks().forEach(t=>t.stop())}exportLockFields.forEach(e=>e.disabled=false);recording=false;$("export").disabled=false;$("exportbox").classList.remove("show");status("輸出失敗："+e.message);alert("輸出失敗："+e.message)}}
-$("export").onclick=startExport;$("cancelExport").onclick=()=>{if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}};
+$("export").onclick=()=>requestOutput("video");$("cancelExport").onclick=()=>{if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}};
 // V1.1: non-destructive editor controls and PCM-driven visual effects.
 const selection=new Set(),analysisCache=new Map();
 let anchorKey=null,rangeDrag=null,previewDrag=null,timelineZoom=1,timelineLaneSignature="";
@@ -193,7 +257,7 @@ function projectEqual(a,b){
     a.layers.length===b.layers.length&&a.layers.every((l,i)=>shallowEqual(l,b.layers[i]))&&a.subtitles.length===b.subtitles.length&&a.subtitles.every((q,i)=>shallowEqual(q,b.subtitles[i]));
 }
 function captureEdit(){
-  P.subtitles.forEach(ensureSubId);
+  P.subtitles.forEach(ensureSubId);timelineGroups();
   return {project:projectCopy(P),buffer:audioBuffer,keys:[...selection],selected,sub:P.subtitles[selectedSub]?.sid??null,anchor:anchorKey,position,tab,
     sync:{order:[...syncOrder],cursor:syncCursor,open:syncOpenId,anchors:clone(syncAnchors)}};
 }
@@ -254,7 +318,7 @@ function pasteClipboard(at=position,duplicate=false){
     else{P.audio={...e.obj,start,length:end-start};audioBuffer=e.buffer;analysisCache.clear();waveMemo=null;keys.push("a")}
   }
   if(Number(P.duration)>0&&endMax>P.duration)P.duration=endMax;
-  selection.clear();for(let k of keys)selection.add(k);selected=null;selectedSub=-1;anchorKey=keys.at(-1);normalizeAndRefresh();if(keys.length)showSelection(keys.at(-1));
+  selection.clear();for(let k of keys)selection.add(k);selected=null;selectedSub=-1;anchorKey=keys.at(-1);timelineGroups(duration(),keys);normalizeAndRefresh();if(keys.length)showSelection(keys.at(-1));
   status("已貼上 "+keys.length+" 個片段"+(entries.length>canPaste.length?"（原音樂已存在，略過音軌）":"")+" · Ctrl+Z 復原");return true
 }
 function duplicateSelection(keys=[...selection]){
@@ -277,33 +341,63 @@ function applyMultiProperty(obj,k,val){if(selection.size<2||k==="name"||k==="tex
 function timelinePixels(){return Math.max(1,$("timeline").clientWidth-108)}
 function timelineLength(){return Math.max(0,Number($("timeline").dataset.length)||duration())}
 function updatePlayhead(){let tl=$("timeline"),D=timelineLength(),x=108+clamp(position/D,0,1)*timelinePixels();$("playhead").style.left=x+"px";let view=$("timelineView");if(playing&&!recording&&view.clientWidth&&x>view.scrollLeft+view.clientWidth-32)view.scrollLeft=Math.max(0,x-view.clientWidth*.7)}
-function makeTrack(label){let row=document.createElement("div");row.className="track";let lab=document.createElement("div");lab.className="track-label";lab.textContent=label;let content=document.createElement("div");content.className="track-content";row.append(lab,content);$("tracks").append(row);return content}
+function makeTrack(label,group="audio",lane=0){let row=document.createElement("div");row.className="track";row.dataset.group=group;row.dataset.lane=lane;let lab=document.createElement("div");lab.className="track-label";lab.textContent=label;let content=document.createElement("div");content.className="track-content";row.append(lab,content);$("tracks").append(row);return content}
 function makeClip(root,key,start,end,label,cls,D){if(end<=start)return;let d=document.createElement("div");d.className="clip "+cls+(selection.has(key)?" selected":"");d.dataset.key=key;d.style.left=start/D*100+"%";d.style.width=(end-start)/D*100+"%";d.title=label+" · "+start.toFixed(2)+"s – "+end.toFixed(2)+"s";let left=document.createElement("i"),right=document.createElement("i"),txt=document.createElement("span");left.className="edge left";left.dataset.edge="left";right.className="edge right";right.dataset.edge="right";txt.className="cliptext";txt.textContent=label;d.append(left,txt,right);root.append(d)}
-function packTimelineLanes(items){
-  let rows=[],ends=[];
-  for(let clip of [...items].filter(c=>Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start).sort((a,b)=>a.start-b.start||a.priority-b.priority||a.end-b.end)){
-    let index=ends.findIndex(end=>end<=clip.start);
-    if(index<0){index=rows.length;rows.push([]);ends.push(-Infinity)}
-    rows[index].push(clip);ends[index]=clip.end;
+function validLane(v){return Number.isInteger(v)&&v>=0&&v<1000}
+function overlap(a,b){return a.start<b.end&&b.start<a.end}
+function fixedLanes(items,moving=new Set(),visual=false){
+  let rows=[],valid=items.filter(c=>Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start);
+  const assigned=valid.filter(c=>validLane(c.obj.lane)&&!moving.has(c.key));
+  const changed=valid.filter(c=>validLane(c.obj.lane)&&moving.has(c.key));
+  const fresh=valid.filter(c=>!validLane(c.obj.lane)).sort(visual?(a,b)=>a.priority-b.priority:(a,b)=>a.start-b.start||a.priority-b.priority);
+  function put(c,lane){while(rows.length<=lane)rows.push([]);rows[lane].push(c);c.obj.lane=lane}
+  function free(c,lane){return !rows[lane]?.some(other=>overlap(c,other))}
+  // Retain all pre-existing row numbers before allocating a conflicting moved item.
+  let originalMax=Math.max(-1,...valid.map(c=>validLane(c.obj.lane)?c.obj.lane:-1));
+  while(rows.length<=originalMax)rows.push([]);
+  for(let c of [...assigned,...changed]){
+    let lane=c.obj.lane;
+    // Never auto-merge an assigned clip into another existing row.
+    if(!free(c,lane))lane=rows.length;
+    put(c,lane);
   }
-  return rows;
-}
-function packVisualLanes(items){
-  let rows=[];
-  // Higher compositing layers must remain above every lower layer they overlap.
-  for(let clip of [...items].filter(c=>Number.isFinite(c.start)&&Number.isFinite(c.end)&&c.end>c.start).sort((a,b)=>a.priority-b.priority)){
-    let index=0;
-    for(let i=0;i<rows.length;i++)if(rows[i].some(c=>c.start<clip.end&&clip.start<c.end))index=i+1;
-    while(rows.length<=index)rows.push([]);
-    rows[index].push(clip);
+  for(let c of fresh){let lane=0;
+    if(visual&&!assigned.length&&!changed.length){
+      // Legacy projects: top visible layers precede lower overlapping layers on first layout.
+      for(let i=0;i<rows.length;i++)if(!free(c,i))lane=i+1;
+    }else{while(!free(c,lane))lane++}
+    put(c,lane);
   }
-  return rows.map(row=>row.sort((a,b)=>a.start-b.start));
+  return rows.map(row=>row.sort((a,b)=>a.start-b.start||a.priority-b.priority));
 }
-function timelineGroups(D=duration()){
+function timelineGroups(D=duration(),movingKeys=[]){
   const prefix={background:"▣ ",text:"T ",image:"▧ ",mask:"▨ ",visualizer:"♫ "};
-  let subtitles=P.subtitles.map((q,i)=>({key:"s:"+ensureSubId(q),start:q.start,end:q.end,label:q.text,cls:"lyrics",priority:i}));
-  let layers=[...P.layers].reverse().map((l,i)=>({key:"l:"+l.id,start:Number(l.start)||0,end:Number(l.end)||D,label:prefix[l.type]+l.name,cls:l.type==="visualizer"?"visualclip":"overlay",priority:i}));
-  return {sub:packTimelineLanes(subtitles),layers:packVisualLanes(layers)};
+  let subtitles=P.subtitles.map((q,i)=>({key:"s:"+ensureSubId(q),obj:q,start:q.start,end:q.end,label:q.text,cls:"lyrics",priority:i}));
+  let layers=[...P.layers].reverse().map((l,i)=>({key:"l:"+l.id,obj:l,start:Number(l.start)||0,end:Number(l.end)||D,label:prefix[l.type]+l.name,cls:l.type==="visualizer"?"visualclip":"overlay",priority:i}));
+  let moving=new Set(movingKeys);
+  return {sub:fixedLanes(subtitles,moving),layers:fixedLanes(layers,moving,true)};
+}
+function requestLaneMove(items,targetLane){
+  let first=items[0];if(!first||first.kind==="audio"||!validLane(targetLane))return false;
+  let group=items.filter(q=>q.kind===first.kind),drift=targetLane-first.lane;
+  let target=new Map(group.map(q=>[q.key,q.lane+drift]));
+  if([...target.values()].some(l=>!validLane(l)))return false;
+  let active=group.map(q=>({key:q.key,range:clipRange(q.key),lane:target.get(q.key)}));
+  for(let a of active){
+    if(!a.range) return false;
+    for(let k of selectionKeys()){
+      if(k===a.key)continue;let other=clipRange(k);if(!other||other.kind!==a.range.kind)continue;
+      let lane=target.has(k)?target.get(k):other.lane;
+      if(lane===a.lane&&overlap(a.range,other))return false;
+    }
+  }
+  for(let [k,lane] of target)itemFor(k).obj.lane=lane;
+  return true;
+}
+function verticalLaneAt(y,kind){
+  let group=kind==="subtitle"?"sub":kind==="layer"?"layers":null;if(!group)return null;
+  for(let row of $("tracks").children){if(row.dataset.group!==group)continue;let rect=row.getBoundingClientRect();if(y>=rect.top&&y<rect.bottom)return Number(row.dataset.lane)}
+  return null;
 }
 function laneSignature(groups){return JSON.stringify([groups.sub,groups.layers].map(rows=>rows.map(row=>row.map(c=>c.key))))}
 function drawTimeline(fixedDuration=null){
@@ -311,25 +405,43 @@ function drawTimeline(fixedDuration=null){
   let count=Math.max(5,Math.round(5*timelineZoom));for(let i=0;i<=count;i++){let sp=document.createElement("span");sp.textContent=hh(D*i/count);sp.style.left=(i/count*100)+"%";$("ruler").append(sp)}
   let a=makeTrack("♫ 音樂"),span=audioSpan();if(audioBuffer&&P.audio){makeClip(a,"a",span.start,span.end,P.audio.name,"voice",D);drawTimelineWave(a,span)}
   let groups=timelineGroups(D);timelineLaneSignature=laneSignature(groups);
-  for(let [i,row] of (groups.sub.length?groups.sub:[[]]).entries()){let root=makeTrack("CC 字幕 "+(i+1));for(let c of row)makeClip(root,c.key,c.start,c.end,c.label,c.cls,D)}
-  for(let [i,row] of groups.layers.entries()){let root=makeTrack("圖層 "+(i+1));for(let c of row)makeClip(root,c.key,c.start,c.end,c.label,c.cls,D)}
+  for(let [i,row] of (groups.sub.length?groups.sub:[[]]).entries()){let root=makeTrack("CC 字幕 "+(i+1),"sub",i);for(let c of row)makeClip(root,c.key,c.start,c.end,c.label,c.cls,D)}
+  for(let [i,row] of groups.layers.entries()){let root=makeTrack("圖層 "+(i+1),"layers",i);for(let c of row)makeClip(root,c.key,c.start,c.end,c.label,c.cls,D)}
   updateSelectionCount();updatePlayhead();
 }
 function refreshClipSelection(){for(let d of document.querySelectorAll(".clip[data-key]"))d.classList.toggle("selected",selection.has(d.dataset.key));updateSelectionCount()}
-function clipRange(key,D=duration()){let i=itemFor(key);if(!i)return null;if(i.kind==="audio"){let a=audioSpan();return {key,start:a.start,end:a.end,offset:a.offset,originalEnd:a.end,kind:i.kind,total:audioBuffer.duration}}let o=i.obj;return {key,start:Number(o.start)||0,end:i.kind==="layer"?Number(o.end)||D:Number(o.end),originalEnd:o.end,kind:i.kind,timingState:o.timingState}}
+function clipRange(key,D=duration()){let i=itemFor(key);if(!i)return null;if(i.kind==="audio"){let a=audioSpan();return {key,start:a.start,end:a.end,offset:a.offset,originalEnd:a.end,kind:i.kind,total:audioBuffer.duration}}let o=i.obj;return {key,start:Number(o.start)||0,end:i.kind==="layer"?Number(o.end)||D:Number(o.end),originalEnd:o.end,kind:i.kind,lane:o.lane,timingState:o.timingState}}
 function rangeDelta(items,mode,delta){let min=-Infinity,max=Infinity,minLength=.05;for(let o of items){if(mode==="move")min=Math.max(min,-o.start);else if(mode==="left"){min=Math.max(min,-o.start);max=Math.min(max,o.end-o.start-minLength);if(o.kind==="audio")min=Math.max(min,-o.offset)}else{min=Math.max(min,o.start+minLength-o.end);if(o.kind==="audio")max=Math.min(max,o.total-o.offset-(o.end-o.start))}}return clamp(delta,min,max)}
 function applyRange(o,mode,delta){let i=itemFor(o.key);if(!i)return;let start=o.start,end=o.end,offset=o.offset;if(mode==="move"){start+=delta;end+=delta}else if(mode==="left"){start+=delta;if(o.kind==="audio")offset+=delta}else end+=delta;if(o.kind==="audio"){Object.assign(i.obj,{start,offset,length:end-start})}else{Object.assign(i.obj,{start,end});if(i.kind==="subtitle"&&Math.abs(delta)>.00001)i.obj.timingState="adjusted"}return {start,end}}
-function restoreRanges(items){for(let o of items){let i=itemFor(o.key);if(!i)continue;if(o.kind==="audio")Object.assign(i.obj,{start:o.start,offset:o.offset,length:o.end-o.start});else{Object.assign(i.obj,{start:o.start,end:o.originalEnd});if(i.kind==="subtitle")i.obj.timingState=o.timingState}}}
+function restoreRanges(items){for(let o of items){let i=itemFor(o.key);if(!i)continue;if(o.kind==="audio")Object.assign(i.obj,{start:o.start,offset:o.offset,length:o.end-o.start});else{Object.assign(i.obj,{start:o.start,end:o.originalEnd,lane:o.lane});if(i.kind==="subtitle")i.obj.timingState=o.timingState}}}
 function normalizeAndRefresh(){let current=P.subtitles[selectedSub];P.subtitles.sort((a,b)=>a.start-b.start);selectedSub=P.subtitles.indexOf(current);updateProjectUI()}
 function snapDelta(raw,items,mode){if(!$("snap").checked)return raw;let v=Math.round(raw/.05)*.05;let primary=items[0],target=(mode==="right"?primary.end:primary.start)+v;let near=[0,position];for(let s of P.subtitles)if(!selection.has("s:"+ensureSubId(s)))near.push(s.start,s.end);for(let l of P.layers)if(!selection.has("l:"+l.id))near.push(l.start,l.end||duration());let threshold=clamp(timelineLength()/timelinePixels()*5,.015,.25),best=threshold;for(let x of near){let e=Math.abs(target-x);if(e<best){best=e;v=x-(mode==="right"?primary.end:primary.start)}}return v}
 $("timeline").onclick=null;
-$("timeline").onpointerdown=e=>{if(recording||e.button!==0)return;let clip=e.target.closest?.(".clip[data-key]");if(!clip){if(e.target.closest?.(".track-label"))return;focusTimeline();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)clearEditorSelection();let rect=$("timeline").getBoundingClientRect();seek(clamp((e.clientX-rect.left-108)/timelinePixels()*timelineLength(),0,duration()));return}e.preventDefault();e.stopPropagation();focusTimeline();pause();let key=clip.dataset.key,setWas=selection.has(key),plain=!e.ctrlKey&&!e.metaKey&&!e.shiftKey;setSelection(key,e);showSelection(key);if((e.ctrlKey||e.metaKey)&&setWas&&!selection.has(key))return;if(!selection.has(key))return;let D=timelineLength(),items=[...selection].map(k=>clipRange(k,D)).filter(Boolean);if(!items.length)return;let main=items.find(x=>x.key===key);if(main)items=[main,...items.filter(x=>x!==main)];beginEdit();rangeDrag={key,mode:e.target.dataset.edge||"move",x:e.clientX,D,width:timelinePixels(),items,moved:false,delta:0,collapseClick:plain&&selection.size>1};$("timeline").setPointerCapture(e.pointerId)};
-$("timeline").onpointermove=e=>{if(!rangeDrag)return;let r=rangeDrag,raw=(e.clientX-r.x)/r.width*r.D;if(!r.moved&&Math.abs(e.clientX-r.x)<3)return;r.moved=true;let v=rangeDelta(r.items,r.mode,snapDelta(raw,r.items,r.mode));r.delta=v;for(let o of r.items){let range=applyRange(o,r.mode,v);if(!range)continue;let clip=[...document.querySelectorAll(".clip[data-key]")].find(x=>x.dataset.key===o.key);if(clip){clip.style.left=range.start/r.D*100+"%";clip.style.width=(range.end-range.start)/r.D*100+"%";clip.title=range.start.toFixed(2)+" – "+range.end.toFixed(2)}}if(laneSignature(timelineGroups(r.D))!==timelineLaneSignature)drawTimeline(r.D);render(position);status("拖曳 "+(r.mode==="move"?"移動":r.mode==="left"?"裁切左端":"裁切右端")+" · "+(v>=0?"+":"")+v.toFixed(2)+" 秒")};
-function finishRange(e,cancel=false){if(!rangeDrag)return;let r=rangeDrag;rangeDrag=null;if(cancel){restoreRanges(r.items);normalizeAndRefresh();return}if(r.moved){if(Math.abs(r.delta)<.00001)restoreRanges(r.items);else if(Number(P.duration)>0){let end=Math.max(...r.items.map(o=>clipRange(o.key,r.D)?.end||0));if(end>P.duration)P.duration=end}normalizeAndRefresh();showSelection(r.key);status("已調整 "+r.items.length+" 個片段 · "+r.delta.toFixed(2)+" 秒；Ctrl+Z 可復原")}else{if(r.collapseClick){selection.clear();selection.add(r.key);showSelection(r.key)}let v=clipRange(r.key,r.D);if(v)seek(v.start)}}
+$("timeline").onpointerdown=e=>{if(recording||e.button!==0)return;let clip=e.target.closest?.(".clip[data-key]");if(!clip){if(e.target.closest?.(".track-label"))return;focusTimeline();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)clearEditorSelection();let rect=$("timeline").getBoundingClientRect();seek(clamp((e.clientX-rect.left-108)/timelinePixels()*timelineLength(),0,duration()));return}e.preventDefault();e.stopPropagation();focusTimeline();pause();let key=clip.dataset.key,setWas=selection.has(key),plain=!e.ctrlKey&&!e.metaKey&&!e.shiftKey;setSelection(key,e);showSelection(key);if((e.ctrlKey||e.metaKey)&&setWas&&!selection.has(key))return;if(!selection.has(key))return;let D=timelineLength(),items=[...selection].map(k=>clipRange(k,D)).filter(Boolean);if(!items.length)return;let main=items.find(x=>x.key===key);if(main)items=[main,...items.filter(x=>x!==main)];beginEdit();rangeDrag={key,mode:e.target.dataset.edge||"move",x:e.clientX,y:e.clientY,D,width:timelinePixels(),items,moved:false,delta:0,verticalTarget:null,collapseClick:plain&&selection.size>1};$("timeline").setPointerCapture(e.pointerId)};
+$("timeline").onpointermove=e=>{
+  if(!rangeDrag)return;let r=rangeDrag,raw=(e.clientX-r.x)/r.width*r.D,dy=Number.isFinite(e.clientY)&&Number.isFinite(r.y)?e.clientY-r.y:0;
+  if(!r.moved&&Math.abs(e.clientX-r.x)<3&&Math.abs(dy)<10)return;r.moved=true;
+  let v=rangeDelta(r.items,r.mode,snapDelta(raw,r.items,r.mode));r.delta=v;
+  for(let o of r.items){
+    let item=itemFor(o.key);if(!item)continue;let range;
+    if(Math.abs(v)<.00001&&o.kind!=="audio"){Object.assign(item.obj,{start:o.start,end:o.originalEnd});if(o.kind==="subtitle")item.obj.timingState=o.timingState;range={start:o.start,end:o.end}}
+    else range=applyRange(o,r.mode,v);
+    if(!range)continue;
+    let clip=[...document.querySelectorAll(".clip[data-key]")].find(x=>x.dataset.key===o.key);
+    if(clip){clip.style.left=range.start/r.D*100+"%";clip.style.width=(range.end-range.start)/r.D*100+"%";clip.title=range.start.toFixed(2)+" – "+range.end.toFixed(2)}
+  }
+  if(r.mode==="move"&&Math.abs(dy)>=10){let lane=verticalLaneAt(e.clientY,r.items[0].kind);
+    if(lane!==null&&requestLaneMove(r.items,lane))r.verticalTarget=lane;
+  }
+  let groups=timelineGroups(r.D,r.items.map(q=>q.key));
+  if(laneSignature(groups)!==timelineLaneSignature)drawTimeline(r.D);
+  render(position);status("拖曳 "+(r.mode==="move"?"移動":r.mode==="left"?"裁切左端":"裁切右端")+" · "+(v>=0?"+":"")+v.toFixed(2)+" 秒"+(r.verticalTarget!==null?" · 軌道 "+(r.verticalTarget+1):""));
+};
+function finishRange(e,cancel=false){if(!rangeDrag)return;let r=rangeDrag;rangeDrag=null;if(cancel){restoreRanges(r.items);normalizeAndRefresh();return}if(r.moved){if(Math.abs(r.delta)<.00001&&r.items.every(o=>itemFor(o.key)?.obj.lane===o.lane))restoreRanges(r.items);else if(Number(P.duration)>0){let end=Math.max(...r.items.map(o=>clipRange(o.key,r.D)?.end||0));if(end>P.duration)P.duration=end}normalizeAndRefresh();showSelection(r.key);status("已調整 "+r.items.length+" 個片段 · "+r.delta.toFixed(2)+" 秒；Ctrl+Z 可復原")}else{if(r.collapseClick){selection.clear();selection.add(r.key);showSelection(r.key)}let v=clipRange(r.key,r.D);if(v)seek(v.start)}}
 $("timeline").onpointerup=e=>finishRange(e);$("timeline").onpointercancel=e=>finishRange(e,true);
 $("timelineZoom").oninput=()=>{timelineZoom=Number($("timelineZoom").value);drawTimeline();let view=$("timelineView");view.scrollLeft=Math.max(0,108+position/timelineLength()*timelinePixels()-view.clientWidth*.5)};
 $("selectAllSubs").onclick=()=>{selection.clear();for(let s of P.subtitles)selection.add("s:"+ensureSubId(s));selectedSub=P.subtitles.length?0:-1;tabTo("sub");renderSubList();refreshClipSelection()};
-for(let id of ["subStart","subEnd"]){$(id).onchange=()=>{let s=P.subtitles[selectedSub];if(!s)return;let mode=id==="subStart"?"left":"right",D=duration(),key="s:"+ensureSubId(s),keys=selection.has(key)?[...selection].filter(k=>k.startsWith("s:")):[key],items=keys.map(k=>clipRange(k,D)).filter(Boolean),delta=Number($(id).value)-(mode==="left"?s.start:s.end);if(!Number.isFinite(delta))return;let v=rangeDelta(items,mode,delta);beginEdit();for(let o of items)applyRange(o,mode,v);normalizeAndRefresh();status("已同步調整 "+items.length+" 句字幕")}}
+for(let id of ["subStart","subEnd"]){$(id).onchange=()=>{let s=P.subtitles[selectedSub];if(!s)return;let mode=id==="subStart"?"left":"right",D=duration(),key="s:"+ensureSubId(s),keys=selection.has(key)?[...selection].filter(k=>k.startsWith("s:")):[key],items=keys.map(k=>clipRange(k,D)).filter(Boolean),delta=Number($(id).value)-(mode==="left"?s.start:s.end);if(!Number.isFinite(delta))return;let v=rangeDelta(items,mode,delta);beginEdit();for(let o of items)applyRange(o,mode,v);timelineGroups(duration(),items.map(o=>o.key));normalizeAndRefresh();status("已同步調整 "+items.length+" 句字幕")}}
 $("subDelete").onclick=()=>deleteSelected([...selection].filter(k=>k.startsWith("s:")).length?[...selection].filter(k=>k.startsWith("s:")):selectedSub>=0&&P.subtitles[selectedSub]?["s:"+ensureSubId(P.subtitles[selectedSub])]:[]);
 $("deleteLayer").onclick=()=>deleteSelected([...selection].filter(k=>k.startsWith("l:")).length?[...selection].filter(k=>k.startsWith("l:")):selected?["l:"+selected]:[]);
 $("clone").onclick=()=>duplicateSelection(selection.size?[...selection]:selected?["l:"+selected]:[]);
@@ -395,13 +507,13 @@ function cueJump(dir){let ss=[...P.subtitles].sort((a,b)=>a.start-b.start);if(!s
 $("prevCue").onclick=()=>cueJump(-1);$("nextCue").onclick=()=>cueJump(1);
 function loopSpan(){if(!loopEnabled)return null;let clips=[...selection].map(k=>clipRange(k)).filter(Boolean);if(!clips.length){let s=P.subtitles.find(s=>position>=s.start&&position<s.end);return s?{start:s.start,end:s.end}:{start:0,end:duration()}}let start=clamp(Math.min(...clips.map(s=>s.start)),0,duration()),end=clamp(Math.max(...clips.map(s=>s.end)),0,duration());return end-start>.05?{start,end}:null}
 function toggleLoop(){loopEnabled=!loopEnabled;$("loopCue").classList.toggle("activeDock",loopEnabled);$("loopCue").setAttribute?.("aria-pressed",String(loopEnabled));let r=loopSpan();status(loopEnabled?(r?"循環播放："+formatSeek(r.start)+" → "+formatSeek(r.end):"循環已啟用"):"已關閉循環播放")}
-$("loopCue").onclick=toggleLoop;$("quickExport").onclick=()=>startExport({preview:true});
+$("loopCue").onclick=toggleLoop;$("quickExport").onclick=()=>requestOutput("preview");
 $("helpKeys").onclick=()=>$("helpDialog").classList.add("show");$("closeHelp").onclick=()=>$("helpDialog").classList.remove("show");
 function editorTextFocus(){let el=document.activeElement;return !!(el?.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(el?.tagName))}
-function editorDialogOpen(){return ["helpDialog","lyricDialog","nextSongDialog"].some(id=>$(id).classList.contains("show"))}
+function editorDialogOpen(){return ["helpDialog","lyricDialog","nextSongDialog","outputDialog"].some(id=>$(id).classList.contains("show"))}
 function handleEditorKey(e){
   if(e.defaultPrevented||e.isComposing)return;let key=String(e.key||"").toLowerCase(),control=e.ctrlKey||e.metaKey;
-  if(key==="escape"){if($("helpDialog").classList.contains("show"))$("helpDialog").classList.remove("show");else if($("previewPanel").classList.contains("fullscreenFallback"))toggleFullscreen();else if(!editorTextFocus()&&!editorDialogOpen())clearEditorSelection();return}
+  if(key==="escape"){if(pendingOutput){e.preventDefault();if(!pendingOutput.busy)closeOutput(false);return}if($("helpDialog").classList.contains("show"))$("helpDialog").classList.remove("show");else if($("previewPanel").classList.contains("fullscreenFallback"))toggleFullscreen();else if(!editorTextFocus()&&!editorDialogOpen())clearEditorSelection();return}
   if(editorDialogOpen())return;
   if(control&&key==="s"&&!recording){e.preventDefault();$("save").click();return}
   if(editorTextFocus()||recording)return;
@@ -429,7 +541,6 @@ function queueDraft(){clearTimeout(draftTimer);if(typeof indexedDB!=="undefined"
 function markChanged(group=null){if(booting||restoring){if(historyProject!==P)resetEditHistory();return}rememberEdit(group);dirty=true;$("saveIndicator").textContent="● 尚未儲存";$("saveIndicator").classList.add("dirty");queueDraft()}
 function markClean(label="已儲存"){dirty=false;$("saveIndicator").textContent=label;$("saveIndicator").classList.remove("dirty")}
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-let saveOriginal=$("save").onclick;$("save").onclick=()=>{saveOriginal();markClean("已下載專案");queueDraft()};
 let newOriginal=$("new").onclick;$("new").onclick=()=>{let prior=P;newOriginal();if(P!==prior){clearTimeout(draftTimer);markClean("新專案");loopEnabled=false;$("loopCue").classList.remove("activeDock")}};
 let openOriginal=$("open").onclick;$("open").onclick=()=>{if(!dirty||confirm("目前專案尚未手動儲存，確定開啟其他專案？"))openOriginal()};
 let openFileOriginal=$("fileOpen").onchange;$("fileOpen").onchange=async()=>{let old=P;restoring=true;try{await openFileOriginal();if(P!==old){markClean("已開啟專案");loopEnabled=false;$("loopCue").classList.remove("activeDock")}}finally{restoring=false}};
@@ -516,7 +627,7 @@ function applyAiPlan(plan){
 function aiReviewNext(){
   ensureSyncQueue();let ids=syncOrder.filter(id=>P.subtitles.some(q=>q.sid===id&&q.timingState==="ai-unmatched"));
   if(!ids.length)ids=syncOrder.filter(id=>P.subtitles.some(q=>q.sid===id&&q.timingState==="ai-candidate"));
-  if(!ids.length){status("暫無 AI 待校正句");return}
+  if(!ids.length){status("暫無 AI 待校正句");return}$("manualSync").open=true;
   let i=ids.indexOf(syncOrder[syncCursor]);selectSyncTarget(ids[(i+1)%ids.length],true);renderSubList();refreshClipSelection();
 }
 async function aiAPI(path,payload){
@@ -530,15 +641,15 @@ async function runAutoAlign(){
   if(recording||aiBusy)return;
   if(!aiLocal()){$("aiStatus").textContent="請先儲存目前專案，執行 Setup_Celestial_AI.bat，再從 Start_Celestial_AI.bat 啟動並開啟專案。";return}
   if(!audioBuffer||!P.audio?.data||!P.subtitles.length){$("aiStatus").textContent="請先匯入音樂與原始歌詞／SRT。";return}
-  ensureSyncQueue();let cues=P.subtitles.map(s=>({...s})),span=audioSpan(),project=P,signature=aiSignature(),originalAudio=P.audio.data;
+  ensureSyncQueue();let cues=syncOrder.map(id=>P.subtitles.find(s=>s.sid===id)).filter(Boolean).map(s=>({...s})),span=audioSpan(),project=P,signature=aiSignature(),originalAudio=P.audio.data;
   if(span.length<.2||span.length>600||cues.length>300||cues.reduce((a,q)=>a+q.text.length,0)>2500){$("aiStatus").textContent="目前支援 10 分鐘內、300 句且 2500 字以內的音樂。";return}
   if(cues.every(s=>s.timingState==="timed")){$("aiStatus").textContent="所有字幕已手動完成，未啟動 AI 覆蓋。";return}
   let audio=originalAudio.split(",")[1];
   if(!audio||audio.length>85*1024*1024){$("aiStatus").textContent="音訊檔案過大，請改用 MP3 或較短音檔。";return}
-  pause();aiBusy=true;aiStopRequested=false;aiJobId=null;$("aiAlign").disabled=true;$("aiCancel").disabled=false;
+  pause();aiBusy=true;aiStopRequested=false;aiJobId=null;$("aiAlign").disabled=true;$("autoAlignMain").disabled=true;$("aiCancel").disabled=false;
   try{
     $("aiStatus").textContent="正在確認本機 AI 模型…";
-    let health=await aiAPI("/api/status");if(!health.ready||health.version!==1)throw Error("模型未安裝或引擎版本不符，請執行 Setup_Celestial_AI.bat。");
+    let health=await aiAPI("/api/status");if(!health.ready)throw Error("模型尚未安裝，請執行 Setup_Celestial_AI.bat。");if(health.version!==1||health.alignmentRevision!==2)throw Error("請關閉舊 AI 啟動視窗，再開啟新版 Start_Celestial.bat；不需重裝模型。");
     if(aiStopRequested)throw Error("已取消");
     let launched=await aiAPI("/api/align",{audio,offset:span.offset,length:span.length,lines:cues.map(q=>q.text)});
     aiJobId=launched.id; if(!aiJobId)throw Error("引擎沒有回傳工作編號");
@@ -557,28 +668,37 @@ async function runAutoAlign(){
     let plan=aiPlan(cues,result,span,duration());
     let description="AI 找到 "+plan.proposed.length+" 句時間候選、"+plan.unmatched.length+" 句未對齊；保留 "+plan.fixed+" 句手動完成。";
     $("aiStatus").textContent=description;
-    if(!confirm(description+"\n套用候選？未對齊句保留原時間，仍需試聽；可一鍵復原。"))return;
-    applyAiPlan(plan);$("aiStatus").textContent=description+" 已套用。使用下一待校正句快速檢查。";status("AI 候選已套用，請試聽並檢查重疊。");
+
+    applyAiPlan(plan);$("aiStatus").textContent=description+" 已自動套用，可 Ctrl+Z 復原。請抽聽確認。";status("AI 候選已自動套用 · Ctrl+Z 復原");
   }catch(e){$("aiStatus").textContent=e.message||"AI 分析失敗；原字幕未變更。"}
-  finally{aiJobId=null;aiBusy=false;$("aiAlign").disabled=false;$("aiCancel").disabled=true}
+  finally{aiJobId=null;aiBusy=false;$("aiAlign").disabled=false;$("autoAlignMain").disabled=false;$("aiCancel").disabled=true}
 }
-$("aiAlign").onclick=runAutoAlign;
+function requestAutoAlign(){
+ if(recording||aiBusy)return;
+ layoutState.right=true;tabTo("sync");applyLayout();
+ if(!aiLocal()){$("aiStatus").textContent="請使用 Start_Celestial_AI.bat 啟動 AI 模式（首次執行 Setup_Celestial_AI.bat）。";return}
+ if(!audioBuffer||!P.audio?.data){$("aiStatus").textContent="請先匯入音樂，再按一鍵自動對齊。";$("fileAudio").click();return}
+ if(!P.subtitles.length){showLyricsDialog();return}
+ return runAutoAlign();
+}
+$("aiAlign").onclick=requestAutoAlign;$("autoAlignMain").onclick=requestAutoAlign;
 $("aiCancel").onclick=async()=>{aiStopRequested=true;$("aiCancel").disabled=true;try{if(aiJobId)await aiAPI("/api/cancel?id="+encodeURIComponent(aiJobId),{})}catch{}$("aiStatus").textContent="已要求停止，原字幕不變。"};
 $("aiReview").onclick=aiReviewNext;
 // Lyrics from clipboard (user supplied). Equal sections are explicitly estimates.
 function lyricsToCues(text,start,end){let lines=String(text).replace(/^\uFEFF/,"").replace(/\r/g,"").split("\n").map(s=>s.trim()).filter(s=>s&&!/^\[[^\]]+\]$/.test(s)&&!/^【[^】]+】$/.test(s));if(!lines.length)throw Error("請輸入至少一句歌詞");if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end-start<lines.length*.06)throw Error("請輸入有效而足夠的開始及結束時間");let step=(end-start)/lines.length;return lines.map((text,i)=>({sid:uid(),start:Math.round((start+i*step)*1000)/1000,end:Math.round((start+(i+1)*step)*1000)/1000,text,timingState:"estimated"}))}
 async function decodeSubtitleFile(f){let bytes=await f.arrayBuffer();let u=new Uint8Array(bytes);if(u[0]===255&&u[1]===254)return new TextDecoder("utf-16le").decode(bytes);if(u[0]===254&&u[1]===255)return new TextDecoder("utf-16be").decode(bytes);try{return new TextDecoder("utf-8",{fatal:true}).decode(bytes)}catch{try{return new TextDecoder("big5",{fatal:true}).decode(bytes)}catch{throw Error("字幕編碼無法辨識，請將 SRT 另存為 UTF-8")}}}
-function showLyricsDialog(){if(recording)return;pause();let a=audioBuffer?audioSpan():{start:0,end:duration()};$("lyricStart").value=a.start.toFixed(2);$("lyricEnd").value=a.end.toFixed(2);$("lyricsPasteArea").value="";$("lyricDialog").classList.add("show")}
+function showLyricsDialog(){if(recording)return;pause();$("createAndAlign").disabled=!aiLocal()||!audioBuffer;$("createAndAlign").title=aiLocal()?"分析並自動套用候選時間":"從 Start_Celestial_AI.bat 啟動即可使用";let a=audioBuffer?audioSpan():{start:0,end:duration()};$("lyricStart").value=a.start.toFixed(2);$("lyricEnd").value=a.end.toFixed(2);$("lyricsPasteArea").value="";$("lyricDialog").classList.add("show")}
 $("pasteLyrics").onclick=showLyricsDialog;$("syncPaste").onclick=showLyricsDialog;$("syncImport").onclick=()=>{$("fileSrt").click()};$("cancelLyrics").onclick=()=>$("lyricDialog").classList.remove("show");
-$("createLyrics").onclick=()=>{if(recording)return;try{let subs=lyricsToCues($("lyricsPasteArea").value,Number($("lyricStart").value),Number($("lyricEnd").value));if(P.subtitles.length&&!confirm("建立暫估字幕將取代目前字幕，是否繼續？"))return;P.subtitles=subs;selectedSub=0;selection.clear();$("lyricDialog").classList.remove("show");resetSyncQueue();updateProjectUI();enableSync();status("已建立 "+subs.length+" 句暫估字幕，請聽歌手動對拍。")}catch(e){alert(e.message)}};
+function createPastedLyrics(auto=false){if(recording)return;try{let subs=lyricsToCues($("lyricsPasteArea").value,Number($("lyricStart").value),Number($("lyricEnd").value));if(P.subtitles.length&&!confirm("建立暫估字幕將取代目前字幕，是否繼續？"))return;P.subtitles=subs;selectedSub=0;selection.clear();$("lyricDialog").classList.remove("show");resetSyncQueue();updateProjectUI();enableSync();if(auto)return runAutoAlign();status("已建立 "+subs.length+" 句暫估字幕，請聽歌手動對拍。")}catch(e){alert(e.message)}}
+$("createLyrics").onclick=()=>createPastedLyrics(false);$("createAndAlign").onclick=()=>createPastedLyrics(true);
 // Template-based next song: keep style and motion but not previous music/lyrics/cover.
 function brandLayer(l){return /廠牌|品牌|logo|brand|studio/i.test(l.name||"")||/CELESTIAL\s+STUDIO/i.test(l.text||"")}
 function buildNextSong(project,name,titleId,keepImages=false,keepTimes=false){let out={...project,name:name.trim()||"新音樂影片",audio:null,subtitles:[],duration:0,subtitleStyle:clone(project.subtitleStyle),layers:project.layers.map(l=>{let {data,...rest}=l;let x={...rest,id:uid()};if(l.type==="image"&&keepImages&&data)x.data=data;if(l.type==="background")x.name="封面背景";if(l.type==="image"&&!keepImages)x.name="待替換圖片";if(l.type==="text"){if(l.id===titleId)x.text=name.trim()||"新歌名";else if(!brandLayer(l))x.text=""}if(!keepTimes){x.start=0;x.end=0}return x})};if(!out.layers.some(l=>l.type==="background"))out.layers.unshift(baseLayer("background",{name:"封面背景",motion:"zoomIn"}));if(titleId==="__add")out.layers.push(baseLayer("text",{...baseText(),name:"歌名",text:name.trim()||"新歌名",font:"DFKai-SB",size:8,x:50,y:50,motion:"reveal",fade:1.2}));return out}
 function openNextSong(){if(recording)return;pause();$("newSongName").value="";let sel=$("newTitleLayer");sel.replaceChildren();let addOption=(v,t)=>{let o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)};addOption("","不加歌名（封面已有歌名）");addOption("__add","新增歌名文字圖層");let defaultId="";for(let l of P.layers.filter(q=>q.type==="text"&&!brandLayer(q))){addOption(l.id,l.name+" · "+String(l.text||"空白").slice(0,18));if(!defaultId&&/歌名|標題|title/i.test(l.name))defaultId=l.id}sel.value=defaultId;$("keepImageAssets").checked=false;$("keepLayerTimes").checked=false;$("saveOldSong").checked=true;$("nextSongDialog").classList.add("show")}
 $("nextSong").onclick=openNextSong;$("cancelNextSong").onclick=()=>$("nextSongDialog").classList.remove("show");
-$("confirmNextSong").onclick=()=>{if(recording)return;let name=$("newSongName").value.trim();if(!name){status("請輸入新歌名");$("newSongName").focus();return}if($("saveOldSong").checked)$("save").click();else if(dirty&&!confirm("目前專案未手動儲存，確定不先下載備份？"))return;pause();let next=buildNextSong(P,name,$("newTitleLayer").value,$("keepImageAssets").checked,$("keepLayerTimes").checked);P=next;audioBuffer=null;analysisCache.clear();imageCache.clear();selection.clear();selected=P.layers.find(l=>l.type==="background")?.id;selectedSub=-1;position=0;loopEnabled=false;$("loopCue").classList.remove("activeDock");resetSyncQueue();updateProjectUI();tabTo("layer");$("nextSongDialog").classList.remove("show");status("新歌版型已建立：匯入新音樂、封面和歌詞即可。")};
+$("confirmNextSong").onclick=async()=>{if(recording)return;let name=$("newSongName").value.trim();if(!name){status("請輸入新歌名");$("newSongName").focus();return}if($("saveOldSong").checked){if(!await requestOutput("project"))return}else if(dirty&&!confirm("目前專案未手動儲存，確定不先下載備份？"))return;pause();let next=buildNextSong(P,name,$("newTitleLayer").value,$("keepImageAssets").checked,$("keepLayerTimes").checked);P=next;audioBuffer=null;analysisCache.clear();imageCache.clear();selection.clear();selected=P.layers.find(l=>l.type==="background")?.id;selectedSub=-1;position=0;loopEnabled=false;$("loopCue").classList.remove("activeDock");resetSyncQueue();updateProjectUI();tabTo("layer");$("nextSongDialog").classList.remove("show");status("新歌版型已建立：匯入新音樂、封面和歌詞即可。")};
 $("fileReplaceImage").onchange=async()=>{let f=$("fileReplaceImage").files?.[0];$("fileReplaceImage").value="";if(!f||recording)return;let l=P.layers.find(q=>q.id===selected);if(!l||!["background","image"].includes(l.type))return;try{pause();let data=await validImageData(f);l.data=data;l.name=f.name;await allImagesReady();updateProjectUI();status("已替換圖片，保留原有位置、拉伸、動作與遮罩")}catch(e){status("圖片替換失敗："+e.message)}};
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("lyricDialog").classList.contains?.("show"))$("lyricDialog").classList.remove("show");if($("nextSongDialog").classList.contains?.("show"))$("nextSongDialog").classList.remove("show")}});
+window.addEventListener("keydown",e=>{if(e.defaultPrevented)return;if(e.key==="Escape"){if($("lyricDialog").classList.contains?.("show"))$("lyricDialog").classList.remove("show");if($("nextSongDialog").classList.contains?.("show"))$("nextSongDialog").classList.remove("show")}});
 
 updateProjectUI();tabTo("layer");finishBoot();
 </script></body></html>

@@ -97,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.trusted_api():
             return self.reply(403, {"error":"Local editor only."})
         if path == "/api/status":
-            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1})
+            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1, "alignmentRevision":2})
         if path == "/api/job":
             requested = parse_qs(urlsplit(self.path).query).get("id", [""])[0]
             with LOCK:
@@ -141,8 +141,27 @@ class Handler(BaseHTTPRequestHandler):
         return self.reply(202, {"id":job_id})
 
 def main():
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
     url = f"http://{HOST}:{PORT}/"
+    try:
+        server = ThreadingHTTPServer((HOST, PORT), Handler)
+    except OSError:
+        # Reopen an already-running compatible local editor; never assume another local
+        # process on this port is safe or close it on the user's behalf.
+        import http.client
+        conn = http.client.HTTPConnection(HOST, PORT, timeout=3)
+        try:
+            conn.request("GET", "/api/status", headers={"X-Celestial":"1"})
+            response=conn.getresponse()
+            data=json.loads(response.read(16384))
+            if response.status==200 and data.get("engine")=="whisper-small" and data.get("alignmentRevision")==2:
+                webbrowser.open(url)
+                return
+        except Exception:
+            pass
+        finally:
+            conn.close()
+        print("Port in use: close the previous Celestial Studio AI window, then restart.")
+        raise SystemExit(1)
     print("Celestial Studio AI (local only):", url, flush=True)
     print("Close this window to stop the engine.", flush=True)
     webbrowser.open(url)

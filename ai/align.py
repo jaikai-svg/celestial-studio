@@ -72,15 +72,28 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
     ref = "".join(clean)
     mapping = lcs_matches(ref, heard)
     counts = Counter(clean)
+    # Opposite-direction optimal matching exposes ambiguous repeated choruses.
+    # An ASR typo can change exact occurrence counts without making time boundaries ambiguous.
+    reverse = lcs_matches(ref[::-1], heard[::-1])
+    alternate = {len(ref)-1-i: len(heard)-1-j for i,j in reverse.items()}
     result, offset = [], 0
     for index, line in enumerate(clean):
         hits = [(i, mapping[offset+i]) for i in range(len(line)) if offset+i in mapping]
+        alternate_hits = [(i, alternate[offset+i]) for i in range(len(line)) if offset+i in alternate]
+        # Explicit boundary evidence from both monotone alignments, not estimated offsets.
+        stable = bool(hits and alternate_hits and
+                      hits[0][0] == alternate_hits[0][0] == 0 and
+                      hits[-1][0] == alternate_hits[-1][0] == len(line)-1 and
+                      len(alternate_hits) >= .8*len(line) and
+                      abs(times[hits[0][1]][0]-times[alternate_hits[0][1]][0]) <= .08 and
+                      abs(times[hits[-1][1]][1]-times[alternate_hits[-1][1]][1]) <= .08)
+        repeat_mismatch = bool(line and counts[line] > 1 and heard.count(line) != counts[line])
         offset += len(line)
         coverage = len(hits) / len(line) if line else 0
         item = {"index": index, "coverage": round(coverage, 3), "status": "unmatched"}
         if not hits or not line:
             item["reason"] = "no_match"
-        elif counts[line] > 1 and heard.count(line) != counts[line]:
+        elif repeat_mismatch and not stable:
             item["reason"] = "repeat_ambiguous"
         elif coverage < .8 or hits[0][0] != 0 or hits[-1][0] != len(line)-1:
             item["reason"] = "partial"
@@ -95,7 +108,7 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
                 item["reason"] = "weak_timing"
             else:
                 item.update(status="candidate", start=round(start,3), end=round(end,3),
-                            probability=round(probability,3), reason="matched")
+                            probability=round(probability,3), reason="context_matched" if repeat_mismatch else "matched")
         result.append(item)
     # A word can span boundaries of two lines. Neither boundary is trustworthy.
     last = None

@@ -12,13 +12,17 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 
 ## Optional local AI (V1.4)
 - Install 64-bit Python 3.12, then run `Setup_Celestial_AI.bat` once (Internet required for Python packages and ~464 MB Whisper model; allow ~2 GB disk space).
-- Run `Start_Celestial_AI.bat`, import music and paste original lyrics or import SRT, then use **歌詞對拍 → 自動對齊**. The regular launcher remains dependency-free.
-- The local engine uses faster-whisper small CPU INT8 word timestamps, normalized original-text sequence matching, and conservative ambiguity rejection. This is ASR-assisted near alignment, not phoneme-level singing forced alignment. Only time candidates are applied after confirmation; original lyrics and manual timing are protected. Review all candidates and use the existing validation tools.
+- Run `Start_Celestial_AI.bat`, import music and paste original lyrics or import SRT, then use **歌詞對拍 → 自動對齊**. The regular launcher automatically uses AI when installed; open the HTML directly for dependency-free manual editing.
+- The local engine uses faster-whisper small CPU INT8 word timestamps, normalized original-text sequence matching, and conservative ambiguity rejection. This is ASR-assisted near alignment, not phoneme-level singing forced alignment. Only time candidates are applied after confirmation; original lyrics and manual timing are protected. Review all candidates and use the existing validation tools. In V1.4.2 the one-click action applies candidates automatically and is one undoable transaction.
 - No music or lyrics are sent outside the local machine. The server listens on 127.0.0.1:8765; model setup downloads from Hugging Face, later inference reads local weights. Save the existing project before switching launchers: browser drafts are origin-specific.
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.4.1
+## Current version: 1.4.2
+- One-click AI alignment applies evidence-based candidates automatically, without a second confirmation. A single undo restores prior timings. Manual timings and original text remain protected; repeated lyrics use two-direction boundary agreement to reduce ambiguity.
+- Persistent subtitle and visual lane assignments are saved in compatible V1 project files. Horizontal edits never merge separated lanes; drag vertically into an unoccupied same-type lane to merge deliberately.
+- Save/export dialog asks for file name and location only on request. The native browser save-file picker is used when available; otherwise ordinary downloads follow browser settings. Cancel does not save or start a render.
+- The standard launcher opens the local AI editor if its optional dependencies/model already exist. Directly opening the HTML is the dependency-free manual path.
 - Clean timeline: no demo launcher or redundant deselect button; click blank space or Escape to clear selection.
 - Delete selected clips, Ctrl+C/V paste at playhead, Ctrl+D duplicate visual/subtitle clips in place, Ctrl+A select timeline, Ctrl+Z undo and Ctrl+Y or Ctrl+Shift+Z redo (60 edits). Text inputs retain native browser editing.
 - Overlapping subtitle/visual clips automatically use distinct visible lanes; non-overlapping clips share rows. Visual overlaps respect compositing order; timing and actual compositing remain unchanged. Live reflow while dragging.

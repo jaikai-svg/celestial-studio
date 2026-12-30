@@ -27,6 +27,13 @@ class Alignment(unittest.TestCase):
     def test_repeated_lyrics_distinct_boundaries(self):
         result=align_lines(["repeat this","other verse","repeat this"],words([("repeat this",1,2),("other verse",4,5),("repeat this",8,9)]),10)
         self.assertEqual([r["start"] for r in result],[1,4,8])
+    def test_repeated_context_with_recognition_typo(self):
+        # Both repetition boundaries are observed; one internal character misrecognized.
+        result=align_lines(["abcdefg", "unique bridge", "abcdefg"],
+                           words([("abcdefg",1,2),("unique bridge",4,5),("abcxefg",8,9)]),15)
+        self.assertEqual([r["status"] for r in result],["candidate","candidate","candidate"])
+        self.assertEqual([r["start"] for r in result],[1,4,8])
+        self.assertEqual(result[2]["reason"],"context_matched")
     def test_repeat_missing(self):
         result=align_lines(["repeat this","repeat this"],words([("repeat this",1,2)]),10)
         self.assertTrue(all(r["status"]=="unmatched" for r in result))
