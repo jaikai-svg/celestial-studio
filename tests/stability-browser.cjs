@@ -25,7 +25,7 @@ const path=require('node:path'),{chromium}=require('playwright');
   const names=await p.evaluate(async()=>(await draftList()).map(x=>x.name));
   assert(names.includes('Draft A')&&names.includes('Draft B'));
   await p.locator('#restoreDraft').click();
-  assert.equal(await p.locator('#draftDialog').isVisible(),true);
+  await p.locator('#draftDialog').waitFor({state:'visible'});
   let options=await p.locator('#draftChoice option').allTextContents();assert(options.some(t=>t.includes('Draft A'))&&options.some(t=>t.includes('Draft B')));
   await p.locator('#draftCancel').click();
   console.log('PASS: separate tabs preserve distinct drafts; recovery selector sees both');
