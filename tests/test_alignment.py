@@ -53,6 +53,18 @@ class Alignment(unittest.TestCase):
             self.assertNotIn("end",result[1])
         self.assertEqual(align_lines(["bravo"],words([("xravo",3,4)]),10)[0]["status"],"unmatched")
 
+    def test_phonetic_recovery_encodes_actual_recognized_word_bounds(self):
+        result=align_lines(["明天出發","青山白浪向遠方","一起回家"],
+                           words([("明天出發",1,2),("清山白狼向遠方",3,5),("一起回家",6,7)]),10)
+        self.assertEqual(result[1]["status"],"candidate")
+        self.assertEqual(result[1]["reason"],"phonetic_context")
+        self.assertEqual((result[1]["start"],result[1]["end"]),(3,5))
+
+    def test_phonetic_ambiguous_repeats_are_not_guessed(self):
+        result=align_lines(["明天出發","青山白浪向遠方","一起回家"],
+                         words([("明天出發",1,2),("清山白狼向遠方",3,4),("清山白狼向遠方",5,6),("一起回家",7,8)]),10)
+        self.assertEqual(result[1]["status"],"unmatched")
+
     def test_repeat_missing(self):
         result=align_lines(["repeat this","repeat this"],words([("repeat this",1,2)]),10)
         self.assertTrue(all(r["status"]=="unmatched" for r in result))

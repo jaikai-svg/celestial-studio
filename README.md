@@ -18,7 +18,14 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.6 — Row Marquee & Lyric Tail
+## Current version: 1.5.7 — Song-Aware Alignment & Stable CC
+
+- Subtitle lanes prioritize existing CC1 and stationary clips; moving an overlapping CC2 clip earlier never displaces CC1. Vacated overlap returns the moved clip to the lowest available track. Source lyric order survives partial alignment, save/reopen and subsequent re-alignment.
+- Revision 4 adds offline line-level phonetic comparisons using a bundled tone-free character reading dictionary derived from pypinyin 0.55.0 (MIT, license retained; reproducible builder in tools/). Exact and prior context matches remain anchors. Monotone ASR windows use actual word timestamps, bounded edits and competing-path rejection. A single remaining line between anchors can be offered as a lower-confidence, priority-review candidate. The dictionary does not recognize audio or invent missing words; no extra model or pip installation needed.
+- Unresolved estimated lyric lines retain their text and editable tentative positions, visibly marked pending, but do not cover accepted subtitles in preview/video/SRT or shorten their tail hold. Imported prior real time ranges are preserved. Manual timing changes re-enable pending lyrics.
+- Normal loopback launch uses one-click alignment. A file-mode editor can pair with the running localhost engine through a one-time user-confirmed popup and MessageChannel, without moving or saving its project. No CORS relaxation, only own job requests; a stopped engine must be started with the launcher, then retry in the original tab. New backend versions need one upgrade restart, not a restart for every song.
+
+## 1.5.6 — Row Marquee & Lyric Tail
 
 - Drag from an empty area within a timeline row to marquee-select only that row's intersecting clips. Ctrl/Shift adds to the existing selection; a simple click still seeks. Escape cancels without moving anything; extending past the viewport scrolls horizontally. Use existing group move/trim, copy/delete and undo.
 - Optional local alignment revision 3 uses a second, bounded context search for a unique contiguous ASR window with limited transcription substitutions. It uses real recognized word timestamps, rejects ambiguous competing matches and does not fabricate missing syllables. Existing candidate and low-confidence semantics remain.

@@ -118,6 +118,15 @@ assert.equal(run('padPlan.proposed[2].end'),8);
 assert.equal(run('padPlan.fixed'),1);
 assert.equal(run('aiPlan(padCues,padResults,{start:0,length:8},8,0).proposed[0].end'),1);
 assert.equal(run('aiPlan(padCues,padResults,{start:0,length:8},8,.75).proposed[0].end'),1.2);
+run('P=initial();P.duration=20;P.subtitles=[{sid:"a",start:0,end:3,text:"A",timingState:"estimated",lyricOrder:0},{sid:"b",start:3,end:6,text:"B",timingState:"estimated",lyricOrder:1},{sid:"c",start:6,end:9,text:"C",timingState:"estimated",lyricOrder:2}];resetSyncQueue();updateProjectUI();let recovery=aiPlan(P.subtitles,[{index:0,status:"candidate",start:5,end:7,coverage:.7,reason:"phonetic_context"},{index:1,status:"unmatched",coverage:0},{index:2,status:"candidate",start:10,end:11,coverage:.63,reason:"phonetic_context_review"}],{start:0,length:20},20);applyAiPlan(recovery)');
+assert.equal(run('recovery.proposed.length'),2);
+assert.equal(run('recovery.proposed[0].end'),7.35);
+assert.equal(run('recovery.pending.length'),1);
+assert.equal(run('currentCaption(4)'),null);
+assert.equal(run('srtString().includes(String.fromCharCode(10)+"B"+String.fromCharCode(10))'),false);
+assert.equal(run('P.subtitles.find(q=>q.text==="C").aiReview'),true);
+run('P=normalProject(JSON.parse(JSON.stringify(P)));resetSyncQueue()');
+assert.equal(run('syncOrder.map(id=>P.subtitles.find(q=>q.sid===id).text).join("")'),"ABC");
 console.log("PASS: V1.4 AI candidate mapping, timing-state persistence, manual protection, rollback and bounds/conflict rejection");
 
 

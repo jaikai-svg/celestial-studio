@@ -187,6 +187,8 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
                 # retain no suggested timing for conflicted cues
         last = item
     recover_local_context(clean, heard, times, result, spans)
+    from phonetic import recover_phonetic
+    recover_phonetic(clean, heard, times, result)
     for item in result:
         if item["status"] != "candidate":
             for k in ("start", "end", "probability"):

@@ -57,6 +57,16 @@ const {chromium}=require('playwright');
     await page.keyboard.press('Control+z');assert.equal(await rows(),2);
     await page.keyboard.press('Control+z');assert.equal(await rows(),1);
     assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="a2").start),5);
+    // A moving CC2 clip starting before CC1 must not displace the stationary primary cue.
+    await page.evaluate(()=>{P.subtitles=[{sid:"stable",start:4,end:8,text:"Stable",lane:0},{sid:"moving",start:5,end:6,text:"Moving",lane:1}];selection.clear();updateProjectUI()});
+    const second=await clip('s:moving').boundingBox();
+    await page.mouse.move(second.x+second.width/2,second.y+second.height/2);await page.mouse.down();
+    await page.mouse.move(second.x+second.width/2-1.5*px,second.y+second.height/2,{steps:6});
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="stable").lane),0);
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="moving").lane),1);
+    await page.mouse.up();
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="stable").lane),0);
+    await page.evaluate(()=>{P.subtitles=[{sid:"a1",start:1,end:4,text:"First",timingState:"timed"},{sid:"a2",start:5,end:7,text:"Second",timingState:"estimated"},{sid:"a3",start:12,end:14,text:"Third",timingState:"estimated"}];selection.clear();updateProjectUI()});
     // Row-scoped marquee, crossing into another row still selects only the origin row.
     const ca=await clip('s:a1').boundingBox(),cb=await clip('s:a2').boundingBox(),cc=await clip('s:a3').boundingBox();
     const originalPosition=await page.evaluate(()=>position);
@@ -123,10 +133,10 @@ const {chromium}=require('playwright');
     await page.waitForFunction(()=>!document.getElementById("outputDialog").classList.contains("show"));
     // Direct file mode tells the user why AI is unavailable, without changing cues.
     await page.locator('#autoAlignMain').click();
-    assert.match(await page.locator('#aiStatus').textContent(), /手動模式/);
-    assert.match(await page.locator('#aiConnection').textContent(), /AI 未啟動/);
+    assert.match(await page.locator('#aiStatus').textContent(), /請先匯入音樂/);
+    assert.match(await page.locator('#aiConnection').textContent(), /檔案模式/);
     assert.equal(await page.evaluate(()=>aiHealthMessage({ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.4"}).includes("舊版")),true);
-    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:3,editorVersion:"1.5.6"}).includes("模型缺失")),true);
+    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:4,editorVersion:"1.5.7"}).includes("模型缺失")),true);
     // One-click action with a synthetic backend response, no extra confirmation.
     let unexpectedDialogs=0;page.on('dialog',async d=>{unexpectedDialogs++;await d.dismiss()});
     await page.evaluate(()=>{
@@ -135,7 +145,7 @@ const {chromium}=require('playwright');
       P.subtitles=[{sid:"one",start:0,end:1,text:"First",timingState:"estimated"},{sid:"two",start:3,end:4,text:"Second",timingState:"estimated"}];
       selection.clear();selected=null;selectedSub=-1;updateProjectUI();
       aiLocal=()=>true;
-      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:3,editorVersion:"1.5.6"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
+      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:4,editorVersion:"1.5.7"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
     });
     await page.locator('#autoAlignMain').click();
     await page.waitForFunction(()=>P.subtitles.every(q=>q.timingState==="ai-candidate"));

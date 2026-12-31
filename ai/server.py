@@ -16,7 +16,7 @@ import align
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST, PORT = "127.0.0.1", 8765
-EDITOR_VERSION = "1.5.6"
+EDITOR_VERSION = "1.5.7"
 MAX_BODY = 90 * 1024 * 1024
 LOCK = threading.Lock()
 JOB = {"stage": "idle", "progress": 0}
@@ -32,6 +32,8 @@ def engine_check():
         from faster_whisper.audio import decode_audio
         from opencc import OpenCC
         OpenCC("t2s")
+        from phonetic import readings
+        readings()
     except Exception as e:
         return f"AI dependency check failed ({type(e).__name__}). Run local AI setup."
     return None
@@ -110,6 +112,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error":"Local only."})
         if path in ("/", "/Celestial_Studio.html"):
             return self.send_bytes(200, (ROOT/"Celestial_Studio.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/bridge":
+            return self.send_bytes(200, (ROOT/"ai"/"bridge.html").read_bytes(), "text/html; charset=utf-8")
         # Explicit public static font-pack assets only. No arbitrary filesystem paths.
         if path in {"/fonts/"+name+".js" for name in ("ink","hand","serif","sans","brush-en","future","poster","pop","cinzel","hand-en")}:
             font = ROOT / path.lstrip("/")
@@ -119,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.trusted_api():
             return self.reply(403, {"error":"Local editor only."})
         if path == "/api/status":
-            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1, "alignmentRevision":3, "editorVersion":EDITOR_VERSION})
+            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1, "alignmentRevision":4, "editorVersion":EDITOR_VERSION})
         if path == "/api/job":
             requested = parse_qs(urlsplit(self.path).query).get("id", [""])[0]
             with LOCK:
@@ -175,7 +179,7 @@ def main():
             conn.request("GET", "/api/status", headers={"X-Celestial":"1"})
             response=conn.getresponse()
             data=json.loads(response.read(16384))
-            if response.status==200 and data.get("engine")=="whisper-small" and data.get("alignmentRevision")==3 and data.get("editorVersion")==EDITOR_VERSION and data.get("ready") is True:
+            if response.status==200 and data.get("engine")=="whisper-small" and data.get("alignmentRevision")==4 and data.get("editorVersion")==EDITOR_VERSION and data.get("ready") is True:
                 webbrowser.open(url)
                 return
         except Exception:

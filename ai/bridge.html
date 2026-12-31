@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>仙音製所 · 本機 AI 連線</title>
+<style>body{background:#111114;color:#f2e8d5;font:16px system-ui,sans-serif;margin:48px;line-height:1.6}main{max-width:520px;margin:auto}button{border:1px solid #e6c788;background:#d5b16e;color:#181511;padding:12px 22px;border-radius:8px;font:inherit;cursor:pointer}small{color:#b6aaa0}</style>
+<main><h1>本機 AI 連線</h1><p>若你剛在自己電腦的仙音製所按下「一鍵自動對齊」，允許連線後，原編輯器即可直接使用本機 AI，不必存檔、重新開啟專案。</p><p>只接收此次編輯器傳來的音訊與歌詞，以及此連線建立的工作編號。不會讀取其他專案，不會上傳雲端。</p><button id="allow" disabled>允許本機連線</button><p id="state">正在確認來源...</p><small>配對後本分頁可以縮小，請保持開啟。關閉後可以重新配對。</small></main>
+<script>
+"use strict";
+const nonce=location.hash.slice(1),openerWindow=window.opener,allow=document.getElementById("allow"),state=document.getElementById("state");
+let permitted=false,connected=false,jobId=null,busy=false;
+if(openerWindow&&/^[a-f0-9]{32}$/.test(nonce)){allow.disabled=false;state.textContent="等待你的確認。"}else state.textContent="請從本機檔案版仙音製所的對齊按鈕開啟。";
+allow.onclick=()=>{permitted=true;allow.disabled=true;state.textContent="正在建立連線...";openerWindow.postMessage({kind:"celestial-bridge-ready",nonce},"*")};
+window.addEventListener("message",e=>{
+ if(!permitted||connected||e.source!==openerWindow||e.origin!=="null"||e.data?.kind!=="celestial-bridge-bind"||e.data.nonce!==nonce||e.ports.length!==1)return;
+ connected=true;const port=e.ports[0];state.textContent="已連線，可以回到原編輯器。";port.postMessage({kind:"connected"});
+ port.onmessage=async e=>{
+  const msg=e.data;if(!msg||!Number.isSafeInteger(msg.id))return;
+  const reply=(value,error)=>port.postMessage({id:msg.id,value,error});
+  const path=msg.path,body=msg.body;
+  const isStatus=path==="/api/status"&&body===undefined,isAlign=path==="/api/align"&&body&&typeof body==="object";
+  const isJob=jobId&&path==="/api/job?id="+jobId&&body===undefined,isCancel=jobId&&path==="/api/cancel?id="+jobId&&body&&typeof body==="object";
+  if(!(isStatus||isAlign||isJob||isCancel)){reply(null,"不允許此 AI 請求");return}
+  if(isAlign&&busy){reply(null,"請先等待本次歌詞對齊完成");return}
+  if(isAlign)busy=true;
+  try{
+   const opts={headers:{"X-Celestial":"1"},cache:"no-store"};
+   if(body!==undefined){opts.method="POST";opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}
+   let res=await fetch(path,opts),data=await res.json();
+   if(!res.ok)throw Error(data.error||"AI 引擎錯誤");
+   if(isAlign){if(!/^[a-f0-9]{32}$/.test(data.id))throw Error("AI 工作編號無效");jobId=data.id}
+   if(isJob&&["done","error","cancelled"].includes(data.stage))busy=false;
+   reply(data,null);
+  }catch(err){if(isAlign||isJob)busy=false;reply(null,err.message||"AI 引擎未回應")}
+ };
+});
+</script></html>
