@@ -116,6 +116,9 @@ class Alignment(unittest.TestCase):
             self.assertEqual(json.loads(raw)["editorVersion"], server.EDITOR_VERSION)
             self.assertEqual(request("POST","/api/align","{}",{"Content-Type":"application/json","X-Celestial":"1","Origin":"http://example.invalid"})[0],403)
             self.assertEqual(request("GET","/api/job?id=invalid",headers={"X-Celestial":"1"})[0],404)
+            self.assertEqual(request("POST","/api/master/start","{}",{"Content-Type":"application/json","X-Celestial":"1","Origin":"http://example.invalid"})[0],403)
+            self.assertEqual(request("GET","/api/master/file?id=invalid")[0],403)
+            self.assertEqual(request("GET","/api/master/file?id=invalid",headers={"X-Celestial":"1"})[0],404)
             self.assertEqual(request("GET","/",headers={"Host":"example.invalid"})[0],403)
         finally:
             srv.shutdown()
