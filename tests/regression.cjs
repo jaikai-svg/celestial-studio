@@ -1,4 +1,8 @@
-const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas,Image}=require('@napi-rs/canvas');
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{createCanvas,Image,GlobalFonts}=require('@napi-rs/canvas');
+// Register the same licensed offline font on every runner; host fallback fonts vary.
+const fontSource=fs.readFileSync('fonts/poster.js','utf8');
+const fixtureFont=Buffer.from(fontSource.match(/"([A-Za-z0-9+/=]+)"\);/)[1],'base64');
+assert(GlobalFonts.register(fixtureFont,'Celestial Test Poster'),'fixture font must load');
 const canvas=createCanvas(1920,1080),ctx=canvas.getContext('2d');
 class El {constructor(){this.children=[];this.dataset={};this.style={};this.value='';this.clientWidth=800;this.clientHeight=360;this.checked=true;let classes=new Set();this.classList={toggle(k,force){let v=force===undefined?!classes.has(k):force;v?classes.add(k):classes.delete(k);return v},add(k){classes.add(k)},remove(k){classes.delete(k)},contains(k){return classes.has(k)}};this.disabled=false}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}addEventListener(){}click(){this.onclick?.()}setAttribute(){}blur(){}setPointerCapture(){}getBoundingClientRect(){return {left:0,top:0,right:this.clientWidth,bottom:this.clientHeight,width:this.clientWidth,height:this.clientHeight}}}
 const nodes={};const cn=new El();Object.defineProperties(cn,{width:{get(){return canvas.width},set(v){canvas.width=v}},height:{get(){return canvas.height},set(v){canvas.height=v}}});cn.getContext=()=>ctx;nodes.canvas=cn;
@@ -58,7 +62,7 @@ run('fxTest.imageFx="bassPulse"');assert(run('imageEffect(fxTest,.7).z')>=1);ass
 run('let visSize=P.layers[0];let ratioBefore=visSize.vizW/visSize.vizH;resizeObject(visSize,30)');assert(Math.abs(run('visSize.vizW/visSize.vizH-ratioBefore'))<1e-7);assert(run('visSize.vizW')<=100&&run('visSize.vizH')<=90);
 console.log("PASS: V1.5.1 record composition, undo, deterministic render, type presets, brand compatibility and bounded aspect-preserving scale");
 // V1.5.2 independent timeline particle layer and timestamp-based effects.
-run('P=initial();P.duration=10;P.quality=720;P.layers=[baseLayer("text",{...baseText(),text:"CELESTIAL",size:10,y:45,motion:"none"})];updateProjectUI();addParticles()');
+run('P=initial();P.duration=10;P.quality=720;P.layers=[baseLayer("text",{...baseText(),text:"CELESTIAL",font:"Celestial Test Poster",weight:"400",size:10,y:45,motion:"none"})];updateProjectUI();addParticles()');
 assert.equal(run('P.layers[0].type'),"particles");
 assert.equal(run('normalProject(JSON.parse(JSON.stringify(P))).layers[0].type'),"particles");
 assert.equal(run('exportStyle().layers[0].type'),"particles");
@@ -68,6 +72,7 @@ assert(run('originalParticle!==JSON.stringify(particleFrame(particleTest,4))'));
 run('render(2)');let ph=digest();run('render(2)');assert.equal(digest(),ph);run('render(4)');assert.notEqual(digest(),ph);
 run('applyParticlePreset(particleTest,"ember")');assert.equal(run('particleTest.particleStyle'),"ember");run('undoEdit()');assert.equal(run('P.layers[0].particleStyle'),"starlight");
 run('P.layers[0].visible=false;P.layers[1].textFx="none";render(2)');const normalText=digest(),fxHashes=new Set([normalText]);
+run('P.layers[1].visible=false;render(2)');assert.notEqual(digest(),normalText,'fixture text must be visibly rendered');run('P.layers[1].visible=true');
 for(let fx of ["champagne","aurora","neon","outline","echo","sweep"]){context.textFX=fx;run('P.layers[1].textFx=textFX;P.layers[1].textFxColor="#72ddff";P.layers[1].textFxStrength=72;render(2)');fxHashes.add(digest());let h=digest();run('render(2)');assert.equal(digest(),h)}
 assert(fxHashes.size>=5,"distinct text treatments");
 assert.equal(run('imageEffect({type:"background",imageFx:"cinemaBreath",fxStrength:0},2).z'),1);
