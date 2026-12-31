@@ -18,7 +18,15 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.0 — Noir Gold
+## Current version: 1.5.1 — Poster & Record Studio
+
+- Curated CJK/Latin local typefaces, eight poster typography presets (width, slant, tracking, weight, outline/shadow), visible font sample and custom installed family. Optional fonts must be installed locally; unavailable glyphs fall back to system CJK fonts. No remote font fetch or redistribution.
+- Select **加入仙音唱片版型** to add a separately editable album jacket/vinyl, PCM-reactive player spectrum with real elapsed progress, and song title. Existing layers remain unchanged; one undo removes the three additions. Jacket can use background art or import separate cover art. Brand text supports orbit, record or text-only.
+- Select timeline clips without stopping playback or seeking; use ruler/playhead or cue-jump to seek. Actual audio trimming temporarily stops and re-schedules audio; visual editing keeps playback running. Selected loop range is locked when playback starts.
+- Click visible preview objects to select them; hold left button and scroll to scale, or scroll over a visible object without holding. A held gesture or short scroll sequence is one undo. Masks are selected explicitly to avoid intercepting every click. Text, image, visualizer, and selected mask support proportional scaling.
+- Image effects are independent of existing entrance animation: breath, gentle shake, soft-focus, bass pulse, drift; strength and speed editable. Deterministic at a given project timestamp, real PCM for bass, same renderer in preview and export.
+
+## V1.5.0 — Noir Gold
 
 - Redesigned desktop workspace: original vector brand mark, consistent black/gold UI, labelled icon controls, focus/keyboard support, visible undo and redo, responsive fixed timeline with sticky ruler.
 - Six opt-in Studio PCM visualizers: bars, mirrored bars, waveform, spectral ribbon, radial and vinyl. New layers default to Studio; legacy layers remain unchanged unless a creator selects Studio. Four palette presets; 4096-point stereo FFT preserves out-of-phase stereo energy. The editor uses the same deterministic renderer for preview and export.

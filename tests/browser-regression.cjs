@@ -176,11 +176,46 @@ const {chromium}=require('playwright');
     assert.equal(await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).layers.at(-1).vizDesign),'studio');
     console.log('PASS: Studio visualization UI, palette selection, icon undo/redo and project round trip');
 
+    // V1.5.1 clipboard/timeline selection must not replace the running audio source or jump.
+    await page.evaluate(()=>{P.duration=12;P.layers=[baseLayer("background",{id:"back",start:0,end:12}),baseLayer("text",{...baseText(),id:"poster",text:"音樂故事",x:70,y:35,size:8,motion:"none",start:0,end:12})];P.subtitles=[{sid:"later",start:9,end:11,text:"Later"}];selection.clear();selected=null;updateProjectUI();updateTime(2)});
+    await page.locator('#play').click();await page.waitForFunction(()=>playing&&position>2.1);
+    const before=await page.evaluate(()=>{window.playingSource=source;return position});
+    await clip('s:later').click();assert(await page.evaluate(p=>playing&&source===window.playingSource&&position>=p&&position<9,before));
+    await page.locator('#play').click();assert.equal(await page.evaluate(()=>playing),false);
+    const paused=await page.evaluate(()=>position);await clip('s:later').click();assert.equal(await page.evaluate(()=>position),paused);
+    // One-click layout independent layers with single undo and real image picking.
+    await page.locator('#addRecordLayout').click();
+    assert.deepEqual(await page.evaluate(()=>P.layers.slice(-3).map(l=>l.vizType||l.type)),["sleeve","player","text"]);
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.length),2);
+    await page.locator('#addRecordLayout').click();
+    await page.evaluate(()=>{let l=P.layers.at(-1);l.text="我的歌";l.x=72;l.y=40;updateProjectUI();updateTime(3)});
+    // Hit the heading using real preview coordinates, hold the pointer, wheel then release.
+    const cbox=await page.locator('#canvas').boundingBox(),mx=cbox.x+cbox.width*.72,my=cbox.y+cbox.height*.4;
+    const oldSize=await page.evaluate(()=>P.layers.at(-1).size);
+    await page.mouse.move(mx,my);await page.mouse.down();await page.mouse.wheel(0,-140);await page.waitForTimeout(160);await page.mouse.up();
+    assert(await page.evaluate(size=>P.layers.at(-1).size>size,oldSize));assert.equal(await page.evaluate(()=>selected),await page.evaluate(()=>P.layers.at(-1).id));
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.at(-1).size),oldSize);
+    await page.locator('#propLayer [data-key="posterPreset"]').selectOption("cinema");assert.equal(await page.evaluate(()=>P.layers.at(-1).posterStyle),"cinema");
+    await page.locator('#undoMain').click();assert.notEqual(await page.evaluate(()=>P.layers.at(-1).posterStyle),"cinema");
+    await page.locator('#redoMain').click();assert.equal(await page.evaluate(()=>P.layers.at(-1).posterStyle),"cinema");
+    // Actual background art, click directly, independent image motion fields.
+    await page.evaluate(async()=>{const c=document.createElement("canvas");c.width=256;c.height=256;let x=c.getContext("2d");x.fillStyle="#28505b";x.fillRect(0,0,256,256);x.fillStyle="#ffd4a0";x.fillRect(64,64,128,128);P.layers[0].data=c.toDataURL();await allImagesReady();updateProjectUI();updateTime(3)});
+    await page.evaluate(()=>selectLayer("back"));await page.locator('#propLayer [data-key="imageFx"]').selectOption("softBlur");
+    assert.equal(await page.evaluate(()=>P.layers[0].imageFx),"softBlur");
+    assert(await page.evaluate(()=>{let l=P.layers[0];return imageEffect(l,1).blur>0&&imageEffect(l,0).blur===0}));
+    await page.evaluate(()=>{let l=P.layers.find(q=>q.vizType==="sleeve");selectLayer(l.id)});
+    // Custom cover uses the same existing validated file-import path; no upload.
+    let img=await page.evaluate(()=>P.layers[0].data.split(",")[1]);
+    await page.locator('#fileReplaceImage').setInputFiles({name:"cover.png",mimeType:"image/png",buffer:Buffer.from(img,"base64")});
+    await page.waitForFunction(()=>!!P.layers.find(q=>q.vizType==="sleeve")?.data);
+    assert.equal(await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).layers.find(q=>q.vizType==="sleeve").data),await page.evaluate(()=>P.layers.find(q=>q.vizType==="sleeve").data));
+    console.log("PASS: continuous playback during clip selection, paused selection unchanged, record layout single undo, held wheel hit/scale undo, poster style, image effect and custom cover");
+    if(process.env.TEST_V151_SCREENSHOT){await page.evaluate(()=>{selectLayer(P.layers.find(q=>q.vizType==="sleeve").id);updateTime(3)});await page.screenshot({path:process.env.TEST_V151_SCREENSHOT})}
     // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
     if(process.env.TEST_REPAIR_EXPORT){
       await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
       await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE&&audioBuffer!==originalAudioBuffer,{},{timeout:30000});
-      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:55,vizW:70,vizH:30,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
+      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:86,vizW:70,vizH:15,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));addRecordLayout();let cover=document.createElement("canvas");cover.width=128;cover.height=128;let c=cover.getContext("2d");c.fillStyle="#614452";c.fillRect(0,0,128,128);c.fillStyle="#e9c684";c.fillRect(32,32,64,64);let bg=P.layers.find(l=>l.type==="background");bg.data=cover.toDataURL();bg.imageFx="breath";bg.fxStrength=40;updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
       const family=await page.evaluate(()=>{window.recDebug=[];const MR=window.MediaRecorder;window.MediaRecorder=class extends MR{constructor(...args){super(...args);for(let type of ["start","error","stop","dataavailable"])this.addEventListener(type,e=>window.recDebug.push({type,size:e.data?.size,error:e.error?.message,mime:this.mimeType}));}};return supportedMimes().some(m=>m.includes("webm"))?"webm":"mp4"});
       if(process.env.TEST_EXPORT_CODEC)await page.evaluate(codec=>{let list=supportedMimes();supportedMimes=()=>list.filter(m=>m.includes(codec))},process.env.TEST_EXPORT_CODEC);
       await page.evaluate(family=>startExport({family}),family);

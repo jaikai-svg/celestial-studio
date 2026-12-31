@@ -45,6 +45,19 @@ assert.equal(run('normalProject({version:1,layers:[{type:"visualizer",vizType:"b
 assert.equal(run('normalProject({version:1,layers:[],subtitles:[]}).backdropStyle'),undefined);
 assert.equal(run('initial().layers.find(q=>q.name==="廠牌").brandMark'),true);
 console.log("PASS: V1.5 six deterministic studio effects, stereo anti-phase PCM, silence, palette undo and legacy compatibility");
+// V1.5.1: record sleeve, player progress, deterministic image effects and typography.
+run('P=initial();P.duration=3;P.quality=720;P.layers=[];updateProjectUI();addRecordLayout()');
+assert.equal(run('P.layers.length'),3);
+assert.equal(run('P.layers[0].vizType'),"sleeve");assert.equal(run('P.layers[1].vizType'),"player");
+run('render(.7)');let recordHash=digest();run('render(.7)');assert.equal(digest(),recordHash);run('render(1.7)');assert.notEqual(digest(),recordHash);
+run('undoEdit()');assert.equal(run('P.layers.length'),0);
+run('addRecordLayout();let titlePoster=P.layers[2];applyPosterStyle(titlePoster,POSTER_STYLES[0])');assert.equal(run('titlePoster.posterStyle'),"cinema");assert.equal(run('normalProject(P).layers[2].textWidth'),104);
+assert.equal(run('brandMode({brandMark:true})'),"orbit");assert.equal(run('brandMode({brandMark:true,brandMarkStyle:"record"})'),"record");assert.equal(run('brandMode({brandMark:true,brandMarkStyle:"none"})'),"none");
+run('let fxTest=baseLayer("background",{imageFx:"shake",fxStrength:50,fxSpeed:1})');assert.equal(run('JSON.stringify(imageEffect(fxTest,.7))'),run('JSON.stringify(imageEffect(fxTest,.7))'));assert.notEqual(run('JSON.stringify(imageEffect(fxTest,.7))'),run('JSON.stringify(imageEffect(fxTest,1.7))'));
+run('fxTest.imageFx="bassPulse"');assert(run('imageEffect(fxTest,.7).z')>=1);assert.equal(run('imageEffect(fxTest,2.8).z'),1);
+run('let visSize=P.layers[0];let ratioBefore=visSize.vizW/visSize.vizH;resizeObject(visSize,30)');assert(Math.abs(run('visSize.vizW/visSize.vizH-ratioBefore'))<1e-7);assert(run('visSize.vizW')<=100&&run('visSize.vizH')<=90);
+console.log("PASS: V1.5.1 record composition, undo, deterministic render, type presets, brand compatibility and bounded aspect-preserving scale");
+
 console.log('PASS: V1.2.1 preview fit math (reported panel dimensions and portrait), zoom stage, expand/restore');
 console.log('PASS: V1.2 modular dock modes, layout restore, timecode parsing, selected loop, file classification, dirty project flag, fullscreen CSS fallback');
 console.log('PASS: V1 SRT/style/project, default subtitle position, multi-move/trim/restore, audio trim source mapping, PCM FFT signal/silence differentiation, rendered 4 visualizers, 9:16 size');
