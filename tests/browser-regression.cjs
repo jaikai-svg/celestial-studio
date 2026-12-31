@@ -136,7 +136,7 @@ const {chromium}=require('playwright');
     assert.match(await page.locator('#aiStatus').textContent(), /請先匯入音樂/);
     assert.match(await page.locator('#aiConnection').textContent(), /檔案模式/);
     assert.equal(await page.evaluate(()=>aiHealthMessage({ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.4"}).includes("舊版")),true);
-    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:4,editorVersion:"1.5.8"}).includes("模型缺失")),true);
+    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:4,editorVersion:"1.6.0"}).includes("模型缺失")),true);
     // One-click action with a synthetic backend response, no extra confirmation.
     let unexpectedDialogs=0;page.on('dialog',async d=>{unexpectedDialogs++;await d.dismiss()});
     await page.evaluate(()=>{
@@ -145,7 +145,7 @@ const {chromium}=require('playwright');
       P.subtitles=[{sid:"one",start:0,end:1,text:"First",timingState:"estimated"},{sid:"two",start:3,end:4,text:"Second",timingState:"estimated"}];
       selection.clear();selected=null;selectedSub=-1;updateProjectUI();
       aiLocal=()=>true;
-      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:4,editorVersion:"1.5.8"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
+      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:4,editorVersion:"1.6.0"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
     });
     await page.locator('#autoAlignMain').click();
     await page.waitForFunction(()=>P.subtitles.every(q=>q.timingState==="ai-candidate"));

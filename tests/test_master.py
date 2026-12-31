@@ -4,6 +4,10 @@ import io
 import sys
 import unittest
 import wave
+import zlib
+import tempfile
+import json
+from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"ai"))
 import master
@@ -12,6 +16,29 @@ try:
     import numpy as np
 except ImportError:
     av=np=None
+
+class TransportTests(unittest.TestCase):
+    def test_deflate_exact_and_reject(self):
+        raw=bytes(range(256))*4096
+        packed=zlib.compress(raw)
+        self.assertEqual(master.decode_frame(packed,"deflate",len(raw)),raw)
+        self.assertEqual(master.decode_frame(raw,None,len(raw)),raw)
+        for data,n in [(packed,len(raw)-1),(packed,len(raw)+1),(packed+b"x",len(raw)),(packed[:-1],len(raw)),(b"bad",len(raw))]:
+            with self.assertRaises(ValueError):master.decode_frame(data,"deflate",n)
+        with self.assertRaises(ValueError):master.decode_frame(packed,"gzip",len(raw))
+    def test_cleanup_only_owned_marked_dirs(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            def create(name,marked,extra=False):
+                x=base/name;x.mkdir();(x/"master.mkv").write_bytes(b"test")
+                if marked:(x/"job.json").write_text(json.dumps({"kind":master.MARKER,"id":"a"*32}))
+                if extra:(x/"personal.txt").write_text("keep")
+                return x
+            owned=create("celestial-master-owned",True)
+            unknown=create("celestial-master-unknown",False)
+            unsafe=create("celestial-master-extra",True,True)
+            with patch.object(master.tempfile,"gettempdir",return_value=d):master.cleanup_stale()
+            self.assertFalse(owned.exists());self.assertTrue(unknown.exists());self.assertTrue(unsafe.exists())
 
 @unittest.skipUnless(av is not None and master.available(),"Optional native encoder not installed")
 class MasterTests(unittest.TestCase):

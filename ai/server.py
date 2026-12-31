@@ -19,7 +19,7 @@ import master
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST, PORT = "127.0.0.1", 8765
-EDITOR_VERSION = "1.5.8"
+EDITOR_VERSION = "1.6.0"
 MAX_BODY = 90 * 1024 * 1024
 LOCK = threading.Lock()
 JOB = {"stage": "idle", "progress": 0}
@@ -144,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.trusted_api():
             return self.reply(403, {"error":"Local editor only."})
         if path == "/api/status":
-            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1, "alignmentRevision":4, "editorVersion":EDITOR_VERSION, "masterReady":master.available()})
+            return self.reply(200, {"ready":align.model_ready(), "engine":"whisper-small", "version":1, "alignmentRevision":4, "editorVersion":EDITOR_VERSION, "masterReady":master.available(), "masterFreeBytes":master.temp_free()})
         if path == "/api/job":
             requested = parse_qs(urlsplit(self.path).query).get("id", [""])[0]
             with LOCK:
@@ -222,9 +222,14 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Invalid master chunk.")
                 raw=self.rfile.read(n)
                 index=int(args.get("index",["-1"])[0])
-                if path.endswith("/frame"):MASTER.push_frame(index,raw)
-                else:MASTER.push_audio(index,raw)
-                return self.reply(200,{"ok":True})
+                stats={}
+                if path.endswith("/frame"):
+                    raw=master.decode_frame(raw,self.headers.get("Content-Encoding"),MASTER.w*MASTER.h*4)
+                    stats=MASTER.push_frame(index,raw)
+                else:
+                    if self.headers.get("Content-Encoding"):raise ValueError("Unexpected audio compression.")
+                    MASTER.push_audio(index,raw)
+                return self.reply(200,{"ok":True,**stats})
             except (ValueError,TypeError,KeyError,IndexError,OSError) as e:
                 if MASTER and (requested==MASTER.id or path=="/api/master/start"):
                     clear_master()
@@ -263,7 +268,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Keep a completed file for retry if the consumer disconnected.
                 MASTER.last=time.monotonic()
                 return
-            clear_master()
+            MASTER.last=time.monotonic()
 
 def main():
     url = f"http://{HOST}:{PORT}/"
@@ -287,6 +292,7 @@ def main():
             conn.close()
         print("Port in use: close the previous Celestial Studio AI window, then restart.")
         raise SystemExit(1)
+    master.cleanup_stale()
     print("Celestial Studio AI (local only):", url, flush=True)
     print("Close this window to stop the engine.", flush=True)
     webbrowser.open(url)

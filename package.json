@@ -1,11 +1,16 @@
 {
   "name": "celestial-studio-offline-editor",
-  "version": "1.5.8",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
-    "test": "node tests/regression.cjs && node tests/audio-repair.cjs"
+    "test": "node tests/regression.cjs && node tests/audio-repair.cjs",
+    "build": "python tools/build_editor.py",
+    "check:bundle": "python tools/build_editor.py --check",
+    "test:browser": "node tests/browser-regression.cjs && node tests/stability-browser.cjs"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "0.1.100"
+    "@napi-rs/canvas": "0.1.100",
+    "playwright": "1.66.1",
+    "@sparticuz/chromium": "158.0.1"
   }
 }

@@ -1,0 +1,36 @@
+name: Verify Celestial Studio
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python -m pip install -r ai/requirements.txt fonttools==4.61.1 brotli==1.2.1
+      - run: python fonts/build_pack.py
+      - run: npm run check:bundle
+      - run: npm test
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: npm run test:browser
+        env:
+          CHROMIUM_CPU: '1'
+          TEST_REPAIR_EXPORT: /tmp/ci-repair
+      - run: python tools/package_release.py --output /tmp/Celestial_Studio_Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Celestial_Studio_Windows
+          path: /tmp/Celestial_Studio_Windows.zip

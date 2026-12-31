@@ -5,11 +5,43 @@ import math
 import re
 import tempfile
 import time
+import shutil
+import json
 from fractions import Fraction
 from pathlib import Path
 
 MAX_SECONDS = 900
+MARKER = "celestial-master-v1"
+MIN_FREE = 128 * 1024 * 1024
 SIZES = {(1280,720),(720,1280),(720,720),(1920,1080),(1080,1920),(1080,1080)}
+
+def temp_free():
+    return shutil.disk_usage(tempfile.gettempdir()).free
+
+def cleanup_stale():
+    # Only the app's own marked directories, after the unique loopback listener binds.
+    for path in Path(tempfile.gettempdir()).glob("celestial-master-*"):
+        try:
+            if path.is_symlink() or not path.is_dir(): continue
+            marker=path/"job.json"
+            if marker.is_symlink() or not marker.is_file(): continue
+            data=json.loads(marker.read_text(encoding="utf-8"))
+            if data.get("kind")!=MARKER or not re.fullmatch(r"[a-f0-9]{32}",str(data.get("id",""))): continue
+            allowed={"job.json","master.mkv","audio.raw"}
+            if any(x.name not in allowed or x.is_symlink() or not x.is_file() for x in path.iterdir()): continue
+            shutil.rmtree(path)
+        except (OSError,ValueError,TypeError): pass
+
+def decode_frame(raw, encoding, expected):
+    if not encoding: return raw
+    if encoding!="deflate": raise ValueError("Invalid master compression.")
+    import zlib
+    d=zlib.decompressobj()
+    try: out=d.decompress(raw,expected+1)
+    except zlib.error as e: raise ValueError("Invalid compressed frame.") from e
+    if len(out)!=expected or not d.eof or d.unused_data or d.unconsumed_tail:
+        raise ValueError("Invalid compressed frame length.")
+    return out
 
 def available():
     try:
@@ -34,11 +66,13 @@ class Master:
             raise ValueError("Invalid master dimensions or duration.")
         self.tmp=tempfile.TemporaryDirectory(prefix="celestial-master-")
         self.path=Path(self.tmp.name)/"master.mkv"
+        (self.path.parent/"job.json").write_text(json.dumps({"kind":MARKER,"id":self.id}),encoding="utf-8")
         self.audio=None;self.pcm=None;self.container=None;self.complete=False
         self.next_frame=0;self.next_audio=0;self.audio_written=0;self.last=time.monotonic()
         self.rate=0;self.channels=0;self.total=0
         self.name=str(p.get("name","Celestial_Master.mkv"))[:180]
         try:
+            if temp_free()<MIN_FREE: raise ValueError("暫存磁碟空間不足，請先釋放磁碟空間。")
             mode=p.get("audioMode","none")
             if mode=="original":
                 self._decode_original(p)
@@ -65,6 +99,7 @@ class Master:
             raise ValueError("Master audio must be mono/stereo, 8–192 kHz.")
         self.rate,self.channels=rate,channels
         self.total=round(self.length*rate)
+        if temp_free()<MIN_FREE+self.total*channels*4: raise ValueError("暫存磁碟不足以準備原音 PCM。")
         self.pcm=self.np.memmap(str(Path(self.tmp.name)/"audio.raw"),dtype="<f4",mode="w+",shape=(self.total,channels))
         self.pcm[:]=0
 
@@ -139,6 +174,11 @@ class Master:
         frame.pts=index;frame.time_base=Fraction(1,self.fps)
         for packet in self.video.encode(frame):self.container.mux(packet)
         self.next_frame+=1;self.last=time.monotonic()
+        if index%max(1,self.fps//2)==0 or index==self.count-1:
+            free=temp_free()
+            if free<MIN_FREE: raise ValueError("暫存磁碟空間不足，已停止完整輸出。")
+            return {"bytes":self.path.stat().st_size,"freeBytes":free}
+        return {}
 
     def finish(self):
         if self.complete or self.next_frame!=self.count or self.next_audio!=self.total:raise ValueError("Master is incomplete.")

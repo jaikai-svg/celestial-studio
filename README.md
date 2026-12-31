@@ -18,7 +18,11 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.8 — Lossless Master & Output Quality Audit
+## Current version: 1.6.0 — Four-stage reliability and workflow release
+
+Transactional imports, isolated draft recovery, explicit export preflight, lossless transport compression, audio-clock review, and reproducible source modules. Build with `python tools/build_editor.py`; run `npm test`, `npm run test:browser`, and Python unittest discovery. `tools/package_release.py --output <file.zip>` verifies and packages the one-folder runtime. Actual song candidate coverage is not verified human timing.
+
+### 1.5.8 — Lossless Master & Output Quality Audit
 
 - AI lyric tail display is 0.10–0.30 s, default 0.30 s, capped by the next visible cue and audio/video bounds.
 - Normal local launcher offers **lossless master MKV** (default when available): every full-resolution RGB canvas frame is encoded FFV1/bgr0, and mono/stereo audio is PCM float32. Unmodified audio is decoded in the native source sample rate by PyAV, without a second lossy compression or browser resampling; repaired audio uses exact selected float PCM with sample-aligned trimming and silence. An already compressed source is not restored. The worker sends frames over loopback, the native encoder streams to a temporary file, and the completed file streams to the chosen destination or browser download. Keep the editor and local engine open; expect larger files. No external upload or new package beyond existing av/numpy, no video encoder binaries bundled. The job is cancellable and validates frame/sample counts.
