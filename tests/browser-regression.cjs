@@ -8,6 +8,7 @@ const {chromium}=require('playwright');
 (async()=>{
   let executablePath=process.env.CHROMIUM_EXECUTABLE,args=['--no-sandbox'];
   if(!executablePath){let headless=require('@sparticuz/chromium');headless=headless.default||headless;executablePath=await headless.executablePath();args=headless.args}
+  if(process.env.CHROMIUM_CPU)args=["--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--autoplay-policy=no-user-gesture-required"];
   const browser=await chromium.launch({headless:true,executablePath,args});
   try{
     const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -15,6 +16,21 @@ const {chromium}=require('playwright');
     await page.goto(pathToFileURL(path.resolve('Celestial_Studio.html')).href);
     assert.equal(await page.locator('#demo').count(),0);
     assert.equal(await page.locator('#clearSelection').count(),0);
+    // Design contract: controls remain present, have meaningful accessible names,
+    // and the timeline/canvas never require scrolling the whole workspace.
+    assert.equal(await page.locator('.brand-emblem').count(),1);
+    assert.equal(await page.getByRole('button',{name:'儲存專案 (Ctrl+S)',exact:true}).count(),1);
+    assert(await page.evaluate(()=>[...document.querySelectorAll('button.icon-only')].every(b=>b.getAttribute('aria-label')&&b.title&&getComputedStyle(b,'::before').maskImage!=='none')));
+    for(let viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:720},{width:1024,height:768},{width:820,height:720}]){
+      await page.setViewportSize(viewport);await page.evaluate(()=>fitPreview());await page.waitForTimeout(100);
+      let geometry=await page.evaluate(()=>{let c=C.getBoundingClientRect(),f=$("canvasFrame").getBoundingClientRect(),t=$("timelinePanel").getBoundingClientRect(),controls=document.querySelector(".controls").getBoundingClientRect();return {ratio:c.width/c.height,target:C.width/C.height,cw:c.width,ch:c.height,fw:f.width,fh:f.height,bottom:t.bottom,view:innerHeight,scroll:document.body.scrollWidth,width:innerWidth,controls:controls.right,seek:$("seekTime").getBoundingClientRect().right}});
+      assert(Math.abs(geometry.ratio-geometry.target)<.025);assert(geometry.cw<=geometry.fw+1&&geometry.ch<=geometry.fh+1);assert(geometry.bottom<=geometry.view);assert(geometry.scroll<=geometry.width);assert(geometry.seek<=geometry.controls);
+    }
+    await page.setViewportSize({width:1440,height:900});await page.evaluate(()=>fitPreview());
+    await page.locator('#dockLeft').click();assert.equal(await page.locator('#dockLeft').getAttribute('aria-pressed'),'false');assert.equal(await page.locator('#leftPanel').isVisible(),false);
+    await page.locator('#dockLeft').click();assert.equal(await page.locator('#dockLeft').getAttribute('aria-pressed'),'true');
+    console.log('PASS: black-gold icon accessibility, dock controls, 5 desktop viewport sizes, aspect-preserving preview and visible timeline');
+
     await page.evaluate(()=>{
       P=initial();P.duration=20;P.layers=[baseLayer("image",{id:"low",name:"Lower",start:0,end:15}),baseLayer("text",{...baseText(),id:"high",name:"Upper",text:"Upper",start:3,end:5})];
       P.subtitles=[{sid:"a1",start:1,end:4,text:"First",timingState:"timed"},{sid:"a2",start:5,end:7,text:"Second",timingState:"estimated"},{sid:"a3",start:12,end:14,text:"Third",timingState:"estimated"}];
@@ -147,14 +163,28 @@ const {chromium}=require('playwright');
     await page.waitForFunction(()=>!repairJob);
     assert(await page.evaluate(()=>!P.audio.repair&&audioBuffer===originalAudioBuffer));
     console.log("PASS: real Chromium offline Worker, repair/original switch, undo/redo, trim, save/reopen, playback routing, cancellation");
+    await page.locator('#addViz').click();await page.waitForFunction(()=>P.layers.at(-1).vizDesign==="studio");
+    await page.locator('[data-key="vizType"]').selectOption('vinyl');
+    assert.deepEqual(await page.evaluate(()=>[P.layers.at(-1).vizW,P.layers.at(-1).vizH,P.layers.at(-1).y]),[36,45,59]);
+    await page.locator('[data-key="vizType"]').selectOption('ribbon');
+    assert.deepEqual(await page.evaluate(()=>[P.layers.at(-1).vizW,P.layers.at(-1).vizH,P.layers.at(-1).y]),[56,16,72]);
+    assert.equal(await page.evaluate(()=>P.layers.at(-1).vizType),'ribbon');
+    await page.getByRole('button',{name:'套用 月白 配色',exact:true}).click();
+    assert.equal(await page.evaluate(()=>P.layers.at(-1).color),'#ffffff');
+    await page.locator('#undoMain').click();assert.equal(await page.evaluate(()=>P.layers.at(-1).color),'#fff0ce');
+    await page.locator('#redoMain').click();assert.equal(await page.evaluate(()=>P.layers.at(-1).color),'#ffffff');
+    assert.equal(await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).layers.at(-1).vizDesign),'studio');
+    console.log('PASS: Studio visualization UI, palette selection, icon undo/redo and project round trip');
+
     // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
     if(process.env.TEST_REPAIR_EXPORT){
       await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
       await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE&&audioBuffer!==originalAudioBuffer,{},{timeout:30000});
-      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
-      const family=await page.evaluate(()=>supportedMimes().some(m=>m.includes('webm'))?'webm':'mp4');
+      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:55,vizW:70,vizH:30,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
+      const family=await page.evaluate(()=>{window.recDebug=[];const MR=window.MediaRecorder;window.MediaRecorder=class extends MR{constructor(...args){super(...args);for(let type of ["start","error","stop","dataavailable"])this.addEventListener(type,e=>window.recDebug.push({type,size:e.data?.size,error:e.error?.message,mime:this.mimeType}));}};return supportedMimes().some(m=>m.includes("webm"))?"webm":"mp4"});
+      if(process.env.TEST_EXPORT_CODEC)await page.evaluate(codec=>{let list=supportedMimes();supportedMimes=()=>list.filter(m=>m.includes(codec))},process.env.TEST_EXPORT_CODEC);
       await page.evaluate(family=>startExport({family}),family);
-      try{await page.waitForFunction(()=>!!window.exportedBlob,{},{timeout:15000})}catch(e){console.error(await page.evaluate(()=>({status:$("status").textContent,recording,contextState:AC?.state,currentTime:AC?.currentTime,mimes:supportedMimes(),recState:rec?.state,progress:$("progress").value})));throw e}
+      try{await page.waitForFunction(()=>!!window.exportedBlob,{},{timeout:15000})}catch(e){console.error(await page.evaluate(()=>({status:$("status").textContent,recording,contextState:AC?.state,currentTime:AC?.currentTime,mimes:supportedMimes(),recState:rec?.state,progress:$("progress").value,events:window.recDebug})));throw e}
       const data=await page.evaluate(async()=>({name:window.exportedFilename,data:Array.from(new Uint8Array(await window.exportedBlob.arrayBuffer()))}));
       require('node:fs').writeFileSync(process.env.TEST_REPAIR_EXPORT+'.'+data.name.split('.').pop(),Buffer.from(data.data));
       console.log('PASS: actual Chromium MediaRecorder exported repaired audio with video');

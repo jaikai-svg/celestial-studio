@@ -29,6 +29,22 @@ run('markChanged()');assert.equal(run('dirty'),true);run('markClean()');assert.e
 assert.equal(run('isFullPreview()'),false);run('$("previewPanel").classList.add("fullscreenFallback")');assert.equal(run('isFullPreview()'),true);run('$("previewPanel").classList.remove("fullscreenFallback")');
 const layout=run('previewDimensions(1290,335,1920,1080,1)');assert.equal(layout.height,335);assert(Math.abs(layout.width-595)<=1);assert.equal(layout.stageHeight,335);assert.equal(layout.stageWidth,1290);let zoom=run('previewDimensions(1290,335,1920,1080,2)');assert.equal(zoom.height,670);assert(Math.abs(zoom.width-1191)<=1);assert.equal(zoom.stageHeight,670);
 let portrait=run('previewDimensions(800,440,1080,1920,1)');assert.equal(portrait.height,440);assert(Math.abs(portrait.width-247)<=1);run('$("expandWork").onclick()');assert.equal(run('layoutState.left'),false);assert.equal(run('layoutState.time'),false);run('$("expandWork").onclick()');assert.equal(run('layoutState.left'),true);assert.equal(run('layoutState.time'),true);
+// V1.5: Studio spectrum is deterministic, stereo-aware, and opt-in for legacy projects.
+run('P=initial();P.quality=720;P.duration=3;let zL=Float32Array.from({length:48000*3},(_,i)=>i<48000*1.8?.22*Math.sin(2*Math.PI*100*i/48000)+.12*Math.sin(2*Math.PI*5000*i/48000):0),zR=Float32Array.from(zL,x=>-x);audioBuffer={duration:3,sampleRate:48000,length:zL.length,numberOfChannels:2,getChannelData:i=>i?zR:zL};originalAudioBuffer=audioBuffer;P.audio={name:"synthetic",data:"data:audio/wav;base64,",start:0,offset:0,length:3};P.layers=[];updateProjectUI()');
+assert(run('studioSpectrumFrame(.7).energy')>.4);
+assert(run('Math.max(...studioSpectrumFrame(.7).bands)')>.7);
+assert.equal(run('Math.max(...studioSpectrumFrame(2.8).bands)'),0);
+assert.equal(run('Math.max(...studioSpectrumFrame(3.1).bands)'),0);
+run('let studioViz=baseLayer("visualizer",{vizDesign:"studio",vizType:"bars",name:"Studio",x:50,y:50,vizW:72,vizH:55,color:"#fff0ce",color2:"#c89750",opacity:95,glow:8,barCount:48,sensitivity:1,rpm:33.3,labelArt:false});P.layers=[studioViz];selected=studioViz.id;selection.clear();selection.add("l:"+studioViz.id);updateProjectUI()');
+const crypto=require("node:crypto"),digest=()=>crypto.createHash("sha256").update(canvas.toBuffer("image/png")).digest("hex"),seenViz=new Set();
+for(const type of ["bars","mirror","wave","ribbon","vinyl","radial"]){
+ context.vizType=type;run('studioViz.vizType=vizType;render(.7)');let hash=digest();run('render(.7)');assert.equal(digest(),hash,type+" same timestamp must match");seenViz.add(hash);run('render(2.8)');assert.notEqual(digest(),hash,type+" responds to actual PCM");
+}
+assert.equal(seenViz.size,6);run('studioViz.vizType="bars";updateProjectUI();applyVizPalette(studioViz,VIZ_PALETTES[2])');assert.equal(run('studioViz.color'),"#d4f7ff");run('undoEdit()');assert.equal(run('P.layers[0].color'),"#fff0ce");
+assert.equal(run('normalProject({version:1,layers:[{type:"visualizer",vizType:"bars",name:"legacy"}],subtitles:[]}).layers[0].vizDesign'),undefined);
+assert.equal(run('normalProject({version:1,layers:[],subtitles:[]}).backdropStyle'),undefined);
+assert.equal(run('initial().layers.find(q=>q.name==="廠牌").brandMark'),true);
+console.log("PASS: V1.5 six deterministic studio effects, stereo anti-phase PCM, silence, palette undo and legacy compatibility");
 console.log('PASS: V1.2.1 preview fit math (reported panel dimensions and portrait), zoom stage, expand/restore');
 console.log('PASS: V1.2 modular dock modes, layout restore, timecode parsing, selected loop, file classification, dirty project flag, fullscreen CSS fallback');
 console.log('PASS: V1 SRT/style/project, default subtitle position, multi-move/trim/restore, audio trim source mapping, PCM FFT signal/silence differentiation, rendered 4 visualizers, 9:16 size');
@@ -108,7 +124,7 @@ console.log("PASS: V1.4.1 lane packing, visual order, multi-object C/V, Delete, 
 (async()=>{
   const utf8=new TextEncoder().encode("測試");context.testUtf8={arrayBuffer:async()=>utf8.buffer};assert.equal(await run("decodeSubtitleFile(testUtf8)"),"測試");
   let queued=[];
-  context.requestAnimationFrame=fn=>queued.push(fn);
+  context.requestAnimationFrame=()=>{};context.setTimeout=(fn,ms)=>{if(fn.name==="tick"){queued.push(fn);return 0}return setTimeout(fn,ms)};
   const tr={stop(){}};
   const stream={getVideoTracks:()=>[tr],getAudioTracks:()=>[tr],getTracks:()=>[tr]};
   cn.captureStream=()=>stream;

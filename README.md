@@ -18,7 +18,14 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.4.3
+## Current version: 1.5.0 — Noir Gold
+
+- Redesigned desktop workspace: original vector brand mark, consistent black/gold UI, labelled icon controls, focus/keyboard support, visible undo and redo, responsive fixed timeline with sticky ruler.
+- Six opt-in Studio PCM visualizers: bars, mirrored bars, waveform, spectral ribbon, radial and vinyl. New layers default to Studio; legacy layers remain unchanged unless a creator selects Studio. Four palette presets; 4096-point stereo FFT preserves out-of-phase stereo energy. The editor uses the same deterministic renderer for preview and export.
+- New project brand layer optionally renders the star-orbit mark. Legacy project file format remains version 1, original artwork/lyrics and render settings are preserved.
+- Browser regression checks five desktop viewport sizes, icon names, dock behavior, real pointer/keyboard operations, repair and save/load, palette undo/redo. Run `npm test` plus the optional browser tests described below.
+
+## V1.4.3
 
 - One-click vocal hiss repair uses the approved center-focused spectral de-esser locally in a cancellable browser Worker, without AI installation. Toggle original/repaired, undo/redo, and export the same active audio. Project stores the original file and versioned effect setting; reopening recomputes the effect, not a second lossy copy. Not source separation or removal of every AI artifact.
 - One-click AI alignment applies evidence-based candidates automatically, without a second confirmation. A single undo restores prior timings. Manual timings and original text remain protected; repeated lyrics use two-direction boundary agreement to reduce ambiguity.
@@ -41,3 +48,7 @@ See [DESIGN.md](DESIGN.md).
 ## Development checks
 `npm install`, then `npm test`. The regression runner evaluates the editor logic and uses a real node canvas to render visuals with synthetic test PCM. Optional real Chromium keyboard/pointer smoke test: install Playwright and set `CHROMIUM_EXECUTABLE` to a local Chromium executable (or install `@sparticuz/chromium` for headless testing), then run `node tests/browser-regression.cjs`.
 Run `python -m unittest discover -s tests -p test_alignment.py` for deterministic alignment and input validation tests (no downloaded model needed). The JS tests simulate browser media recording and does not replace a Windows Edge / Chrome end-to-end test.
+
+### Studio export validation
+`CHROMIUM_CPU=1 TEST_REPAIR_EXPORT=/tmp/celestial_export node tests/browser-regression.cjs`
+runs the optional hardware-independent Chromium capture fixture. Inspect the produced container with ffprobe/ffmpeg to verify video and audio streams, moving spectrum frames and repaired audio. The cloud software encoder exercises the real capture path; it does not certify Windows GPU acceleration or a sustained target frame rate.
