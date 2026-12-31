@@ -19,3 +19,6 @@ node_modules/
 ai/models/
 __pycache__/
 *.pyc
+
+# Generated from fonts/manifest.json by fonts/build_pack.py
+fonts/*.js

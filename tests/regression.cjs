@@ -51,12 +51,29 @@ assert.equal(run('P.layers.length'),3);
 assert.equal(run('P.layers[0].vizType'),"sleeve");assert.equal(run('P.layers[1].vizType'),"player");
 run('render(.7)');let recordHash=digest();run('render(.7)');assert.equal(digest(),recordHash);run('render(1.7)');assert.notEqual(digest(),recordHash);
 run('undoEdit()');assert.equal(run('P.layers.length'),0);
-run('addRecordLayout();let titlePoster=P.layers[2];applyPosterStyle(titlePoster,POSTER_STYLES[0])');assert.equal(run('titlePoster.posterStyle'),"cinema");assert.equal(run('normalProject(P).layers[2].textWidth'),104);
+run('addRecordLayout();let titlePoster=P.layers[2];applyPosterStyle(titlePoster,POSTER_STYLES.find(q=>q.id==="cinema"))');assert.equal(run('titlePoster.posterStyle'),"cinema");assert.equal(run('normalProject(P).layers[2].textWidth'),104);
 assert.equal(run('brandMode({brandMark:true})'),"orbit");assert.equal(run('brandMode({brandMark:true,brandMarkStyle:"record"})'),"record");assert.equal(run('brandMode({brandMark:true,brandMarkStyle:"none"})'),"none");
 run('let fxTest=baseLayer("background",{imageFx:"shake",fxStrength:50,fxSpeed:1})');assert.equal(run('JSON.stringify(imageEffect(fxTest,.7))'),run('JSON.stringify(imageEffect(fxTest,.7))'));assert.notEqual(run('JSON.stringify(imageEffect(fxTest,.7))'),run('JSON.stringify(imageEffect(fxTest,1.7))'));
 run('fxTest.imageFx="bassPulse"');assert(run('imageEffect(fxTest,.7).z')>=1);assert.equal(run('imageEffect(fxTest,2.8).z'),1);
 run('let visSize=P.layers[0];let ratioBefore=visSize.vizW/visSize.vizH;resizeObject(visSize,30)');assert(Math.abs(run('visSize.vizW/visSize.vizH-ratioBefore'))<1e-7);assert(run('visSize.vizW')<=100&&run('visSize.vizH')<=90);
 console.log("PASS: V1.5.1 record composition, undo, deterministic render, type presets, brand compatibility and bounded aspect-preserving scale");
+// V1.5.2 independent timeline particle layer and timestamp-based effects.
+run('P=initial();P.duration=10;P.quality=720;P.layers=[baseLayer("text",{...baseText(),text:"CELESTIAL",size:10,y:45,motion:"none"})];updateProjectUI();addParticles()');
+assert.equal(run('P.layers[0].type'),"particles");
+assert.equal(run('normalProject(JSON.parse(JSON.stringify(P))).layers[0].type'),"particles");
+assert.equal(run('exportStyle().layers[0].type'),"particles");
+run('let particleTest=P.layers[0];let originalParticle=JSON.stringify(particleFrame(particleTest,2));');
+assert(run('originalParticle===JSON.stringify(particleFrame(particleTest,2))'));
+assert(run('originalParticle!==JSON.stringify(particleFrame(particleTest,4))'));
+run('render(2)');let ph=digest();run('render(2)');assert.equal(digest(),ph);run('render(4)');assert.notEqual(digest(),ph);
+run('applyParticlePreset(particleTest,"ember")');assert.equal(run('particleTest.particleStyle'),"ember");run('undoEdit()');assert.equal(run('P.layers[0].particleStyle'),"starlight");
+run('P.layers[0].visible=false;P.layers[1].textFx="none";render(2)');const normalText=digest(),fxHashes=new Set([normalText]);
+for(let fx of ["champagne","aurora","neon","outline","echo","sweep"]){context.textFX=fx;run('P.layers[1].textFx=textFX;P.layers[1].textFxColor="#72ddff";P.layers[1].textFxStrength=72;render(2)');fxHashes.add(digest());let h=digest();run('render(2)');assert.equal(digest(),h)}
+assert(fxHashes.size>=5,"distinct text treatments");
+assert.equal(run('imageEffect({type:"background",imageFx:"cinemaBreath",fxStrength:0},2).z'),1);
+assert(run('imageEffect({type:"background",imageFx:"cinemaBreath",fxStrength:60},4).z')>1);
+console.log("PASS: V1.5.2 deterministic particle simulation+render, particle style round trip/undo, artistic text treatments and slow breathing");
+
 
 console.log('PASS: V1.2.1 preview fit math (reported panel dimensions and portrait), zoom stage, expand/restore');
 console.log('PASS: V1.2 modular dock modes, layout restore, timecode parsing, selected loop, file classification, dirty project flag, fullscreen CSS fallback');

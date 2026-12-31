@@ -211,11 +211,32 @@ const {chromium}=require('playwright');
     assert.equal(await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).layers.find(q=>q.vizType==="sleeve").data),await page.evaluate(()=>P.layers.find(q=>q.vizType==="sleeve").data));
     console.log("PASS: continuous playback during clip selection, paused selection unchanged, record layout single undo, held wheel hit/scale undo, poster style, image effect and custom cover");
     if(process.env.TEST_V151_SCREENSHOT){await page.evaluate(()=>{selectLayer(P.layers.find(q=>q.vizType==="sleeve").id);updateTime(3)});await page.screenshot({path:process.env.TEST_V151_SCREENSHOT})}
+    // V1.5.2 original typefaces genuinely load via FontFace from the offline pack.
+    await page.evaluate(()=>{P.layers=P.layers.filter(l=>l.type!=="text");let a=baseLayer("text",{...baseText(),name:"Brush",text:"摘星以前",x:50,y:35,size:10,motion:"none"});P.layers.push(a);updateProjectUI();selectLayer(a.id)});
+    await page.locator('#propLayer [data-key="posterPreset"]').selectOption('inkbrush');
+    await page.waitForFunction(()=>fontReady.has("ink")&&fontReady.has("hand"),{},{timeout:30000});
+    assert(await page.evaluate(()=>document.fonts.check('400 80px "CS Long Cang"')&&document.fonts.check('400 80px "CS Iansui"')));
+    await page.locator('#propLayer [data-key="textFx"]').selectOption("champagne");
+    assert.equal(await page.evaluate(()=>P.layers.find(l=>l.name==="Brush").textFx),"champagne");
+    await page.locator('#propLayer [data-key="posterPreset"]').selectOption('festival');
+    await page.waitForFunction(()=>fontReady.has("brush-en"),{},{timeout:30000});
+    assert(await page.evaluate(()=>document.fonts.check('400 80px "CS Knewave"')));
+    await page.locator('#addParticles').click();const beforeParticles=await page.evaluate(()=>P.layers.find(l=>l.type==="particles").particleStyle);
+    assert.equal(beforeParticles,"starlight");
+    await page.locator('#propLayer [data-key="particleStyle"]').selectOption("ember");
+    assert.equal(await page.evaluate(()=>P.layers.find(l=>l.type==="particles").particleStyle),"ember");
+    await page.locator('#undoMain').click();assert.equal(await page.evaluate(()=>P.layers.find(l=>l.type==="particles").particleStyle),"starlight");
+    await page.locator('#redoMain').click();assert.equal(await page.evaluate(()=>P.layers.find(l=>l.type==="particles").particleStyle),"ember");
+    assert(await page.evaluate(()=>{render(2);let a=C.toDataURL();render(2);let b=C.toDataURL();render(4);return a===b&&a!==C.toDataURL()}));
+    assert.equal(await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).layers.find(l=>l.type==="particles").particleStyle),"ember");
+    // Every bundled face resolves locally, never an installed-font guess.
+    assert(await page.evaluate(async()=>{let ok=await Promise.all(STUDIO_FONTS.map(f=>loadStudioFont(f.family)));return ok.every(Boolean)&&fontReady.size===STUDIO_FONTS.length}));
+    console.log("PASS: V1.5.2 real offline FontFace loads (10/10), text effect, particles preset undo/redo, deterministic render and project compatibility");
     // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
     if(process.env.TEST_REPAIR_EXPORT){
       await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
       await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE&&audioBuffer!==originalAudioBuffer,{},{timeout:30000});
-      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:86,vizW:70,vizH:15,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));addRecordLayout();let cover=document.createElement("canvas");cover.width=128;cover.height=128;let c=cover.getContext("2d");c.fillStyle="#614452";c.fillRect(0,0,128,128);c.fillStyle="#e9c684";c.fillRect(32,32,64,64);let bg=P.layers.find(l=>l.type==="background");bg.data=cover.toDataURL();bg.imageFx="breath";bg.fxStrength=40;updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
+      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:86,vizW:70,vizH:15,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));addRecordLayout();let cover=document.createElement("canvas");cover.width=128;cover.height=128;let c=cover.getContext("2d");c.fillStyle="#614452";c.fillRect(0,0,128,128);c.fillStyle="#e9c684";c.fillRect(32,32,64,64);let bg=P.layers.find(l=>l.type==="background");bg.data=cover.toDataURL();bg.imageFx="cinemaBreath";bg.fxStrength=40;addParticles();let poster=P.layers.find(q=>q.name==="唱片歌名");poster.font="CS Knewave";poster.text="CELESTIAL";poster.textFx="neon";poster.textFxColor="#71cbea";updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
       const family=await page.evaluate(()=>{window.recDebug=[];const MR=window.MediaRecorder;window.MediaRecorder=class extends MR{constructor(...args){super(...args);for(let type of ["start","error","stop","dataavailable"])this.addEventListener(type,e=>window.recDebug.push({type,size:e.data?.size,error:e.error?.message,mime:this.mimeType}));}};return supportedMimes().some(m=>m.includes("webm"))?"webm":"mp4"});
       if(process.env.TEST_EXPORT_CODEC)await page.evaluate(codec=>{let list=supportedMimes();supportedMimes=()=>list.filter(m=>m.includes(codec))},process.env.TEST_EXPORT_CODEC);
       await page.evaluate(family=>startExport({family}),family);

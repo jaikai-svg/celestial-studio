@@ -94,6 +94,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403, {"error":"Local only."})
         if path in ("/", "/Celestial_Studio.html"):
             return self.send_bytes(200, (ROOT/"Celestial_Studio.html").read_bytes(), "text/html; charset=utf-8")
+        # Explicit public static font-pack assets only. No arbitrary filesystem paths.
+        if path in {"/fonts/"+name+".js" for name in ("ink","hand","serif","sans","brush-en","future","poster","pop","cinzel","hand-en")}:
+            font = ROOT / path.lstrip("/")
+            if not font.is_file():
+                return self.reply(404, {"error":"Local font pack missing."})
+            return self.send_bytes(200, font.read_bytes(), "text/javascript; charset=utf-8")
         if not self.trusted_api():
             return self.reply(403, {"error":"Local editor only."})
         if path == "/api/status":

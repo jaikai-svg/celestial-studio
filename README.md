@@ -18,7 +18,16 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.1 — Poster & Record Studio
+## Current version: 1.5.2 — Celestial Typography & Atmosphere
+
+- 10 real offline open font families (Long Cang, Iansui, Noto Serif TC, Noto Sans TC, Knewave, Orbitron, Bebas Neue, Montserrat, Cinzel, Caveat); 18 reversible poster profiles. The full release includes original font binaries encoded as local scripts; load only selected faces using FontFace. No network requests at editing/export time, no Windows installation. Long Cang has incomplete Traditional Chinese coverage; missing glyphs fall back to Iansui and system fonts.
+- The original SIL OFL texts, pinned upstream URLs and verified Git blob hashes are in `fonts/`. Generated `fonts/*.js` are deliberately not checked into Git. Build from source with `python fonts/build_pack.py` (Python 3, network only during this build); the Windows ZIP is already built. Extract the entire folder, including `fonts`. The optional AI server serves only the exact ten static font assets from loopback.
+- Artistic text effects (champagne, aurora, neon, outline, two-tone echo, slow light sweep), adjustable color and strength. Independent of typeface and existing text entrance animation.
+- Independent **仙音光塵** timeline layer: stardust, floating embers, petals, soft bokeh, falling meteor streaks; amount/size/speed/opacity/color/seed and optional real PCM bass response. Foreground text and lyrics remain readable: initial layer inserted below text. Frame positions derive from project time and stable seed.
+- Two additional image effects: cinematic slow breathing and music breathing. Both combine slow continuous motion with bounded optional audio response. Existing effects unchanged.
+- Browser tests require the built font pack to validate actual FontFace loading and rendering. Export waits for selected packaged typefaces; missing fonts block export instead of silently using different typography.
+
+## V1.5.1 — Poster & Record Studio
 
 - Curated CJK/Latin local typefaces, eight poster typography presets (width, slant, tracking, weight, outline/shadow), visible font sample and custom installed family. Optional fonts must be installed locally; unavailable glyphs fall back to system CJK fonts. No remote font fetch or redistribution.
 - Select **加入仙音唱片版型** to add a separately editable album jacket/vinyl, PCM-reactive player spectrum with real elapsed progress, and song title. Existing layers remain unchanged; one undo removes the three additions. Jacket can use background art or import separate cover art. Brand text supports orbit, record or text-only.

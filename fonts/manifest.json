@@ -1,0 +1,102 @@
+[
+  {
+    "id": "ink",
+    "family": "CS Long Cang",
+    "weight": "400",
+    "label": "古風毛筆",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/longcang/LongCang-Regular.ttf",
+    "git_blob_sha": "363bb08696fe4d3827bd36d3d2fbc028d1205161",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/longcang/OFL.txt",
+    "license_git_blob_sha": "06a1757ca2ae5ff689aac4b410fffa98cd73dad0"
+  },
+  {
+    "id": "hand",
+    "family": "CS Iansui",
+    "weight": "400",
+    "label": "繁中手寫芫荽",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/iansui/Iansui-Regular.ttf",
+    "git_blob_sha": "1ecd53c7c6badf6c04d9623db769ce59d50f12b7",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/iansui/OFL.txt",
+    "license_git_blob_sha": "e63ab91b77cb9658b15de5f7a23d3d25271aa373"
+  },
+  {
+    "id": "serif",
+    "family": "CS Noto Serif TC",
+    "weight": "200 900",
+    "label": "思源宋體",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoseriftc/NotoSerifTC%5Bwght%5D.ttf",
+    "git_blob_sha": "f27659681d4141ddc96fe29cccf77e23a3d3b639",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notoseriftc/OFL.txt",
+    "license_git_blob_sha": "94d1bf7b52481343e2983fb7751e8b7abe1ea07b"
+  },
+  {
+    "id": "sans",
+    "family": "CS Noto Sans TC",
+    "weight": "100 900",
+    "label": "思源黑體",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf",
+    "git_blob_sha": "82943579ad39c281212df8f14ac999824694a6ab",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanstc/OFL.txt",
+    "license_git_blob_sha": "1c9f43281b8f216c5461fe9ac729afbade7724e4"
+  },
+  {
+    "id": "brush-en",
+    "family": "CS Knewave",
+    "weight": "400",
+    "label": "英文手刷",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/knewave/Knewave-Regular.ttf",
+    "git_blob_sha": "2b9ec11bf057dfc095559f945b84881b56bc8a49",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/knewave/OFL.txt",
+    "license_git_blob_sha": "ce82823e7509a6b22b762840a4307b40a6d74742"
+  },
+  {
+    "id": "future",
+    "family": "CS Orbitron",
+    "weight": "400 900",
+    "label": "電子未來",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/orbitron/Orbitron%5Bwght%5D.ttf",
+    "git_blob_sha": "1fc54ce7116a6ec549f37358466bcc92f9a72c33",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/orbitron/OFL.txt",
+    "license_git_blob_sha": "91ede459e18c22d3f2ba7c27d925b49cc945abe4"
+  },
+  {
+    "id": "poster",
+    "family": "CS Bebas Neue",
+    "weight": "400",
+    "label": "窄體海報",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bebasneue/BebasNeue-Regular.ttf",
+    "git_blob_sha": "c328c6e08b20a20a1de47d823e007ee73812a438",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bebasneue/OFL.txt",
+    "license_git_blob_sha": "da9571488f44176ef90d7f10c0f402c8be74db67"
+  },
+  {
+    "id": "pop",
+    "family": "CS Montserrat",
+    "weight": "100 900",
+    "label": "流行幾何",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+    "git_blob_sha": "c97aca18592834d8706549c279cb8d5ac5d85f69",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/montserrat/OFL.txt",
+    "license_git_blob_sha": "fe576a2ee1f96353b05d030c0b7620d525cc53a8"
+  },
+  {
+    "id": "cinzel",
+    "family": "CS Cinzel",
+    "weight": "400 900",
+    "label": "電影古典",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cinzel/Cinzel%5Bwght%5D.ttf",
+    "git_blob_sha": "d218a0b9c8879fd5a708872cc0ef357e507b35ca",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/cinzel/OFL.txt",
+    "license_git_blob_sha": "afdfd1412be934fe7cc40a5a2c5e06e354c44dcf"
+  },
+  {
+    "id": "hand-en",
+    "family": "CS Caveat",
+    "weight": "400 700",
+    "label": "英文手寫",
+    "source": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/caveat/Caveat%5Bwght%5D.ttf",
+    "git_blob_sha": "f84acf2ce2d1b3329b194749530dbaec047e6df6",
+    "license": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/caveat/OFL.txt",
+    "license_git_blob_sha": "6e5220c9576d98dfc684e550ddf0d87f68b3edc5"
+  }
+]
