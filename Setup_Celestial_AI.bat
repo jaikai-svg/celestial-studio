@@ -17,7 +17,7 @@ if errorlevel 1 goto fail
 set HF_HUB_DISABLE_XET=1
 ".venv\Scripts\python.exe" ai\align.py --setup
 if errorlevel 1 goto fail
-echo Setup complete. Run Start_Celestial_AI.bat.
+echo Setup complete. Run Start_Celestial.bat.
 pause
 exit /b 0
 :fail

@@ -12,13 +12,20 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 
 ## Optional local AI (V1.4)
 - Install 64-bit Python 3.12, then run `Setup_Celestial_AI.bat` once (Internet required for Python packages and ~464 MB Whisper model; allow ~2 GB disk space).
-- Run `Start_Celestial_AI.bat`, import music and paste original lyrics or import SRT, then use **歌詞對拍 → 自動對齊**. The regular launcher automatically uses AI when installed; open the HTML directly for dependency-free manual editing.
+- Run `Start_Celestial.bat`, import music and paste original lyrics or import SRT, then use **歌詞對拍 → 自動對齊**. The regular launcher automatically uses AI when installed; open the HTML directly for dependency-free manual editing.
 - The local engine uses faster-whisper small CPU INT8 word timestamps, normalized original-text sequence matching, and conservative ambiguity rejection. This is ASR-assisted near alignment, not phoneme-level singing forced alignment. Only time candidates are applied after confirmation; original lyrics and manual timing are protected. Review all candidates and use the existing validation tools. In V1.4.2 the one-click action applies candidates automatically and is one undoable transaction.
 - No music or lyrics are sent outside the local machine. The server listens on 127.0.0.1:8765; model setup downloads from Hugging Face, later inference reads local weights. Save the existing project before switching launchers: browser drafts are origin-specific.
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.3 — Timeline & Finale
+## Current version: 1.5.4 — Background Export & Lyrics
+
+- WebCodecs worker renders every frame from a frozen project snapshot using the exact scene functions and decoded (optionally repaired) PCM. H.264/AAC MP4 when the environment supports both codecs, otherwise VP8/Opus WebM; explicit foreground MediaRecorder compatibility mode. Keep app open and computer awake, but switch apps/tabs or continue editing. Export fails rather than silently omitting frames.
+- Two-stage opaque preview composition and project-FPS playback updates; preview render resolution adapts to display size during playback only. Full-resolution paused view and exports. Subtitle lanes pack automatically into the lowest available non-overlapping row; visual layer order stays explicit.
+- TXT and pasted lyrics with reviewable annotation cleanup, numeric syllable counts, breathing marks and estimated explicit gaps. No source words rewritten. SRT unchanged.
+- Single-root offline Windows release containing runtime files only. Large font assets are WOFF2 containers with complete glyphs, metadata and licenses preserved; pinned original and delivery hashes in fonts/manifest.json. Source builder requires fontTools 4.61.1 and Brotli 1.2.1 (pip install fonttools==4.61.1 brotli==1.2.1). The bundle includes upstream MIT-licensed mp4-muxer 5.2.2 and webm-muxer 5.1.4 in inert script blocks for the dedicated worker; exact upstream notices retained. No runtime npm dependencies.
+
+## 1.5.3 — Timeline & Finale
 
 - Direct timeline layer headers: drag reorder in painter order, toggle visibility, double-click or F2 rename, Alt+Up/Down keyboard reorder. Empty lanes compact only after a completed edit; occupied lanes remain independent.
 - Ctrl+B splits selected visual layers without resetting their animation clock, or splits subtitle text at a nearby grapheme/word boundary, with editable adjusted timing. The single audio track remains non-destructively trimmable.
@@ -27,7 +34,7 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 
 ## 1.5.2 — Celestial Typography & Atmosphere
 
-- 10 real offline open font families (Long Cang, Iansui, Noto Serif TC, Noto Sans TC, Knewave, Orbitron, Bebas Neue, Montserrat, Cinzel, Caveat); 18 reversible poster profiles. The full release includes original font binaries encoded as local scripts; load only selected faces using FontFace. No network requests at editing/export time, no Windows installation. Long Cang has incomplete Traditional Chinese coverage; missing glyphs fall back to Iansui and system fonts.
+- 10 real offline open font families (Long Cang, Iansui, Noto Serif TC, Noto Sans TC, Knewave, Orbitron, Bebas Neue, Montserrat, Cinzel, Caveat); 18 reversible poster profiles. The full release includes complete font assets encoded as local scripts (large assets compressed to WOFF2 in V1.5.4); load only selected faces using FontFace. No network requests at editing/export time, no Windows installation. Long Cang has incomplete Traditional Chinese coverage; missing glyphs fall back to Iansui and system fonts.
 - The original SIL OFL texts, pinned upstream URLs and verified Git blob hashes are in `fonts/`. Generated `fonts/*.js` are deliberately not checked into Git. Build from source with `python fonts/build_pack.py` (Python 3, network only during this build); the Windows ZIP is already built. Extract the entire folder, including `fonts`. The optional AI server serves only the exact ten static font assets from loopback.
 - Artistic text effects (champagne, aurora, neon, outline, two-tone echo, slow light sweep), adjustable color and strength. Independent of typeface and existing text entrance animation.
 - Independent **仙音光塵** timeline layer: stardust, floating embers, petals, soft bokeh, falling meteor streaks; amount/size/speed/opacity/color/seed and optional real PCM bass response. Foreground text and lyrics remain readable: initial layer inserted below text. Frame positions derive from project time and stable seed.

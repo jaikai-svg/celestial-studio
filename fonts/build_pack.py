@@ -1,12 +1,15 @@
 """Rebuild offline source font assets from original upstream font binaries.
 
-No font transformations; exact Git blob hashes verify the original bytes.
+Verified original upstream bytes; large font assets use WOFF2 container compression.
+No subsetting or outline/metadata changes. Long Cang drops the obsolete DSIG table.
+Builder dependencies: fonttools==4.61.1, brotli==1.2.1.
 Only run this once when building from source. Release ZIP includes the assets.
 """
 import base64
 import concurrent.futures
 import hashlib
 import json
+import io
 from pathlib import Path
 import urllib.request
 
@@ -29,6 +32,15 @@ def build(entry):
     if b"SIL OPEN FONT LICENSE" not in license_data.upper():
         raise ValueError("Expected OFL text")
     ident = entry["id"]
+    if entry.get("delivery_format") == "woff2":
+        from fontTools.ttLib import TTFont
+        font = TTFont(io.BytesIO(data), recalcTimestamp=False)
+        font.flavor = "woff2"
+        out = io.BytesIO()
+        font.save(out)
+        data = out.getvalue()
+    if entry.get("delivery_sha256") and hashlib.sha256(data).hexdigest() != entry["delivery_sha256"]:
+        raise ValueError(f"Delivery bytes differ: {ident}; use pinned fontTools/Brotli versions")
     payload = "window.registerCelestialFont("+json.dumps(ident)+", "+json.dumps(base64.b64encode(data).decode())+");\n"
     (ROOT/(ident+".js")).write_text(payload,encoding="utf-8")
     (ROOT/(ident+".OFL.txt")).write_bytes(license_data)

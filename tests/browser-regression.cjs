@@ -48,23 +48,14 @@ const {chromium}=require('playwright');
     const a=await clip('s:a1').boundingBox(),b=await clip('s:a2').boundingBox();
     assert.notEqual(a.y,b.y,'overlap tracks physically separate in the browser');
     await page.mouse.up();
-    // Moving horizontally out of overlap must not collapse the second row.
+    // V1.5.4: only actual overlap occupies secondary subtitle lanes.
     const moved=await clip('s:a2').boundingBox();
     await page.mouse.move(moved.x+moved.width/2,moved.y+moved.height/2);
     await page.mouse.down();await page.mouse.move(moved.x+moved.width/2+6*px,moved.y+moved.height/2,{steps:7});await page.mouse.up();
-    assert.equal(await rows(),2);
-    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="a2").lane),1);
-    const stored=await page.evaluate(()=>normalProject(JSON.parse(JSON.stringify(P))).subtitles.find(q=>q.text==="Second").lane);
-    assert.equal(stored,1,"persistent row survives project serialization");
-    // Intentional vertical drag can join a non-overlapping track.
-    const moved2=await clip('s:a2').boundingBox(),row1=await clip('s:a1').boundingBox();
-    await page.mouse.move(moved2.x+moved2.width/2,moved2.y+moved2.height/2);
-    await page.mouse.down();await page.mouse.move(moved2.x+moved2.width/2,row1.y+row1.height/2,{steps:6});await page.mouse.up();
     assert.equal(await rows(),1);
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="a2").lane),0);
     await page.keyboard.press('Control+z');assert.equal(await rows(),2);
-    await page.keyboard.press('Control+z');assert.equal(await rows(),2);
-    await page.keyboard.press('Control+z');
-    assert.equal(await rows(),1);
+    await page.keyboard.press('Control+z');assert.equal(await rows(),1);
     assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="a2").start),5);
     // Actual multi-select and keyboard copy/paste at a blank ruler position.
     await clip('s:a1').click();await clip('s:a2').click({modifiers:['Control']});
@@ -119,7 +110,7 @@ const {chromium}=require('playwright');
     assert.equal(unexpectedDialogs,0);
     await page.keyboard.press('Control+z');
     assert.equal(await page.evaluate(()=>P.subtitles[0].start),0);
-    console.log("PASS: persistent lanes across horizontal edits/project load, intentional vertical merge, save dialog, one-click AI application (mock API)");
+    console.log("PASS: subtitle overlap lanes automatically return to main row, save dialog, one-click AI application (mock API)");
     // Actual offline file import, Worker repair, A/B, undo/redo, persistence and playback routing.
     function syntheticWav(seconds){
       const rate=48000,n=rate*seconds,b=Buffer.alloc(44+n*4);
@@ -267,6 +258,22 @@ const {chromium}=require('playwright');
     // Style-only export/import does not carry old sleeve art/title; project save still does.
     assert(await page.evaluate(()=>{P.layers.push(baseLayer("visualizer",{vizType:"sleeve",data:"old-art"}),baseLayer("text",{...baseText(),name:"唱片歌名",text:"OLD TRACK"}));let st=exportStyle();if(st.layers.some(l=>l.data||l.text==="OLD TRACK"))return false;let old=normalProject(JSON.parse(JSON.stringify(P)));if(!old.layers.some(l=>l.data==="old-art"))return false;P.layers.find(trackTitleLayer).text="NEW TRACK";applyStyle(st);return P.layers.find(trackTitleLayer).text==="NEW TRACK"&&!P.layers.some(l=>l.data==="old-art")}));
     console.log("PASS: V1.5.3 real timeline header reorder/undo, inline rename, subtitle and visual splits, overlapping-cue composition, blank lane cleanup, no canvas reset, editable outro swap/undo, portable style");
+    await page.evaluate(()=>{P.subtitles=[];updateProjectUI()});
+    await page.locator("#fileSrt").setInputFiles({name:"annotated.txt",mimeType:"text/plain",buffer:Buffer.from("排練提示）\n【主歌一】（鋼琴輕輕進場）\n這是／第一句（6）\n另一句（3）\n(保留間隔)\n【副歌】（鼓進場）\n我們再唱（4）\n（只剩伴奏）\n最後一句")});
+    await page.waitForFunction(()=>$("lyricDialog").classList.contains("show"));
+    assert.equal(await page.locator("#cleanedLyricsPreview").inputValue(),"這是第一句\n另一句\n(保留間隔)\n我們再唱\n最後一句");
+    await page.locator("#createLyrics").click();
+    assert.deepEqual(await page.evaluate(()=>P.subtitles.map(q=>q.text)),["這是第一句","另一句","我們再唱","最後一句"]);
+    assert(await page.evaluate(()=>P.subtitles[2].start>P.subtitles[1].end));
+    console.log("PASS: V1.5.4 TXT import and annotated lyric cleanup preview, breath marks, counts, explicit gap and clean cues");
+    // Capability-dependent mode and cancellation don't disturb editing.
+    const cancelConfig=await page.evaluate(()=>findBackgroundConfig());
+    if(cancelConfig){
+      await page.evaluate(config=>{window.cancelExportPromise=startExport({backgroundConfig:config})},cancelConfig);
+      await page.waitForFunction(()=>!!backgroundJob);await page.locator("#cancelExport").click();
+      await page.waitForFunction(()=>!backgroundJob);assert.equal(await page.evaluate(()=>recording),false);
+      console.log("PASS: background export cancellation leaves editor unlocked");
+    }
     // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
     if(process.env.TEST_REPAIR_EXPORT){
       await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
@@ -274,11 +281,22 @@ const {chromium}=require('playwright');
       await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];P.layers.push(baseLayer("visualizer",{vizDesign:"studio",vizType:"ribbon",x:50,y:86,vizW:70,vizH:15,color:"#fff0ce",color2:"#c89750",opacity:95,sensitivity:1,glow:8,barCount:48}));addRecordLayout();let cover=document.createElement("canvas");cover.width=128;cover.height=128;let c=cover.getContext("2d");c.fillStyle="#614452";c.fillRect(0,0,128,128);c.fillStyle="#e9c684";c.fillRect(32,32,64,64);let bg=P.layers.find(l=>l.type==="background");bg.data=cover.toDataURL();bg.imageFx="cinemaBreath";bg.fxStrength=40;addParticles();let poster=P.layers.find(q=>q.name==="唱片歌名");poster.font="CS Knewave";poster.text="CELESTIAL";poster.textFx="neon";poster.textFxColor="#71cbea";updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
       const family=await page.evaluate(()=>{window.recDebug=[];const MR=window.MediaRecorder;window.MediaRecorder=class extends MR{constructor(...args){super(...args);for(let type of ["start","error","stop","dataavailable"])this.addEventListener(type,e=>window.recDebug.push({type,size:e.data?.size,error:e.error?.message,mime:this.mimeType}));}};return supportedMimes().some(m=>m.includes("webm"))?"webm":"mp4"});
       if(process.env.TEST_EXPORT_CODEC)await page.evaluate(codec=>{let list=supportedMimes();supportedMimes=()=>list.filter(m=>m.includes(codec))},process.env.TEST_EXPORT_CODEC);
-      await page.evaluate(family=>startExport({family}),family);
+      const bgConfig=await page.evaluate(family=>findBackgroundConfig(family),family);
+      if(bgConfig){
+        await page.evaluate(config=>{window.bgExportCompletion=startExport({family:config.family,backgroundConfig:config})},bgConfig);
+        await page.waitForFunction(()=>!!backgroundJob,{}, {timeout:5000});
+        // The pending worker holds an independent snapshot. Edit the current project and focus another tab.
+        let stillEditable=await page.evaluate(()=>{let old=P.layers.length;layerAdd(baseLayer("text",{...baseText(),text:"EDIT DURING EXPORT",start:0,end:2}));return !recording&&P.layers.length===old+1});assert(stillEditable);
+        const other=await browser.newPage();await other.goto("about:blank");await other.bringToFront();
+        await page.waitForFunction(()=>!!window.exportedBlob,{},{timeout:60000});await other.close();
+        assert(await page.evaluate(()=>!backgroundJob));
+        console.log("PASS: actual WebCodecs background export while editor remains editable and another page is foreground");
+      }else{console.log("Background codec unavailable in this host; checking compatibility capture");await page.evaluate(family=>startExport({family,realtime:true}),family);}
+
       try{await page.waitForFunction(()=>!!window.exportedBlob,{},{timeout:15000})}catch(e){console.error(await page.evaluate(()=>({status:$("status").textContent,recording,contextState:AC?.state,currentTime:AC?.currentTime,mimes:supportedMimes(),recState:rec?.state,progress:$("progress").value,events:window.recDebug})));throw e}
       const data=await page.evaluate(async()=>({name:window.exportedFilename,data:Array.from(new Uint8Array(await window.exportedBlob.arrayBuffer()))}));
       require('node:fs').writeFileSync(process.env.TEST_REPAIR_EXPORT+'.'+data.name.split('.').pop(),Buffer.from(data.data));
-      console.log('PASS: actual Chromium MediaRecorder exported repaired audio with video');
+      console.log('PASS: actual Chromium export contains repaired audio and video');
     }
     assert.deepEqual(errors,[]);
     if(process.env.TEST_SCREENSHOT)await page.screenshot({path:process.env.TEST_SCREENSHOT});
