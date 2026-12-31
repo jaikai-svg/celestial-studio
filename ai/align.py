@@ -53,6 +53,71 @@ def lcs_matches(reference, heard):
             j -= 1
     return matches
 
+def recover_local_context(clean, heard, times, result, spans):
+    """Recover a narrow class of ASR typos using real adjacent token timestamps.
+
+    Only consider a unique contiguous window between established lyric anchors.
+    Substitutions may affect the edges, but no time is invented for missing tokens.
+    Every recovered interval remains a reviewable candidate.
+    """
+    anchors = {i: spans[i] for i, item in enumerate(result)
+               if item["status"] == "candidate" and i in spans}
+    if not anchors:
+        return
+    recovered = {}
+    for index, (line, item) in enumerate(zip(clean, result)):
+        if item["status"] == "candidate" or item.get("reason") not in ("partial", "repeat_ambiguous", "no_match"):
+            continue
+        n = len(line)
+        if n < 5:
+            continue
+        before = max((i for i in anchors if i < index), default=None)
+        after = min((i for i in anchors if i > index), default=None)
+        lo = anchors[before][1] if before is not None else 0
+        hi = anchors[after][0] if after is not None else len(heard)
+        if hi-lo < n or hi-lo > 160 or times[hi-1][1]-times[lo][0] > 45:
+            continue
+        matches = []
+        for pos in range(lo, hi-n+1):
+            endpos = pos+n
+            # Never split an ASR word shared by two cues.
+            if pos and times[pos] == times[pos-1]:
+                continue
+            if endpos < len(times) and times[endpos-1] == times[endpos]:
+                continue
+            score = sum(a == b for a,b in zip(line, heard[pos:endpos]))
+            if score < math.ceil(.8*n) or n-score > 2:
+                continue
+            selected = times[pos:endpos]
+            start,end = selected[0][0],selected[-1][1]
+            probability = sum(t[2] for t in selected)/n
+            gap = max((b[0]-a[1] for a,b in zip(selected,selected[1:])), default=0)
+            if probability < .45 or gap > 1.2 or end-start < .15 or end-start > min(12,n*2.2):
+                continue
+            if before is not None and start < result[before]["end"]-.015:
+                continue
+            if after is not None and end > result[after]["start"]+.015:
+                continue
+            matches.append((score,pos,endpos,start,end,probability))
+        if not matches:
+            continue
+        best = max(m[0] for m in matches)
+        # An equally plausible second occurrence is not evidence of the right chorus.
+        winners = [m for m in matches if m[0] == best]
+        if len(winners) != 1:
+            continue
+        recovered[index] = winners[0]
+    conflicts = set()
+    for i,a in recovered.items():
+        for j,b in recovered.items():
+            if i < j and (a[2] > b[1] or a[4] > b[3]+.015):
+                conflicts.update((i,j))
+    for i,(score,pos,endpos,start,end,probability) in recovered.items():
+        if i in conflicts:
+            continue
+        result[i].update(status="candidate", reason="local_context", coverage=round(score/len(clean[i]),3),
+                         start=round(start,3), end=round(end,3), probability=round(probability,3))
+
 def align_lines(lines, words, clip_length, convert=lambda x: x):
     """Returns line index and evidence-based candidates, never invented timings."""
     clean = [normalize(line, convert) for line in lines]
@@ -76,7 +141,7 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
     # An ASR typo can change exact occurrence counts without making time boundaries ambiguous.
     reverse = lcs_matches(ref[::-1], heard[::-1])
     alternate = {len(ref)-1-i: len(heard)-1-j for i,j in reverse.items()}
-    result, offset = [], 0
+    result, offset, spans = [], 0, {}
     for index, line in enumerate(clean):
         hits = [(i, mapping[offset+i]) for i in range(len(line)) if offset+i in mapping]
         alternate_hits = [(i, alternate[offset+i]) for i in range(len(line)) if offset+i in alternate]
@@ -109,6 +174,7 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
             else:
                 item.update(status="candidate", start=round(start,3), end=round(end,3),
                             probability=round(probability,3), reason="context_matched" if repeat_mismatch else "matched")
+                spans[index] = (hits[0][1], hits[-1][1]+1)
         result.append(item)
     # A word can span boundaries of two lines. Neither boundary is trustworthy.
     last = None
@@ -120,6 +186,7 @@ def align_lines(lines, words, clip_length, convert=lambda x: x):
                 conflict.update(status="unmatched", reason="overlap")
                 # retain no suggested timing for conflicted cues
         last = item
+    recover_local_context(clean, heard, times, result, spans)
     for item in result:
         if item["status"] != "candidate":
             for k in ("start", "end", "probability"):

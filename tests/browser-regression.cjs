@@ -57,6 +57,33 @@ const {chromium}=require('playwright');
     await page.keyboard.press('Control+z');assert.equal(await rows(),2);
     await page.keyboard.press('Control+z');assert.equal(await rows(),1);
     assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==="a2").start),5);
+    // Row-scoped marquee, crossing into another row still selects only the origin row.
+    const ca=await clip('s:a1').boundingBox(),cb=await clip('s:a2').boundingBox(),cc=await clip('s:a3').boundingBox();
+    const originalPosition=await page.evaluate(()=>position);
+    await page.mouse.move(ca.x-8,ca.y+ca.height/2);
+    await page.mouse.down();await page.mouse.move(cb.x+cb.width+8,cb.y+cb.height+18,{steps:8});
+    assert.equal(await page.locator('.track-marquee').count(),1);
+    assert.deepEqual(await page.evaluate(()=>[...selection].sort()),['s:a1','s:a2']);
+    await page.mouse.up();
+    assert.equal(await page.locator('.track-marquee').count(),0);
+    assert.equal(await page.evaluate(()=>position),originalPosition);
+    // Hold Ctrl to add a disjoint range, reverse drag and Escape restore selection.
+    await page.keyboard.down('Control');await page.mouse.move(cc.x+cc.width+8,cc.y+cc.height/2);
+    await page.mouse.down();await page.mouse.move(cc.x-8,cc.y+cc.height/2,{steps:5});await page.mouse.up();await page.keyboard.up('Control');
+    assert.equal(await page.evaluate(()=>selection.size),3);
+    await page.mouse.move(ca.x-8,ca.y+ca.height/2);await page.mouse.down();await page.mouse.move(ca.x+ca.width+8,ca.y+ca.height/2,{steps:5});
+    await page.keyboard.press('Escape');await page.mouse.up();
+    assert.equal(await page.evaluate(()=>selection.size),3);
+    // Box selection is usable immediately for grouped move with a single undo.
+    await page.mouse.move(ca.x-8,ca.y+ca.height/2);await page.mouse.down();await page.mouse.move(cb.x+cb.width+8,cb.y+cb.height/2,{steps:6});await page.mouse.up();
+    const moveA=await clip('s:a1').boundingBox();
+    await page.mouse.move(moveA.x+moveA.width/2,moveA.y+moveA.height/2);await page.mouse.down();await page.mouse.move(moveA.x+moveA.width/2+px*.5,moveA.y+moveA.height/2,{steps:5});await page.mouse.up();
+    assert(Math.abs(await page.evaluate(()=>P.subtitles.find(q=>q.sid==='a1').start)-1.5)<.06);
+    assert(Math.abs(await page.evaluate(()=>P.subtitles.find(q=>q.sid==='a2').start)-5.5)<.06);
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==='a3').start),12);
+    await page.keyboard.press('Control+z');
+    assert.equal(await page.evaluate(()=>P.subtitles.find(q=>q.sid==='a1').start),1);
+    console.log("PASS: same-track marquee, additive reverse box, cancel, batch move and undo");
     // Actual multi-select and keyboard copy/paste at a blank ruler position.
     await clip('s:a1').click();await clip('s:a2').click({modifiers:['Control']});
     assert.equal(await page.evaluate(()=>selection.size),2);
@@ -99,7 +126,7 @@ const {chromium}=require('playwright');
     assert.match(await page.locator('#aiStatus').textContent(), /手動模式/);
     assert.match(await page.locator('#aiConnection').textContent(), /AI 未啟動/);
     assert.equal(await page.evaluate(()=>aiHealthMessage({ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.4"}).includes("舊版")),true);
-    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:2,editorVersion:"1.5.5"}).includes("模型缺失")),true);
+    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:3,editorVersion:"1.5.6"}).includes("模型缺失")),true);
     // One-click action with a synthetic backend response, no extra confirmation.
     let unexpectedDialogs=0;page.on('dialog',async d=>{unexpectedDialogs++;await d.dismiss()});
     await page.evaluate(()=>{
@@ -108,11 +135,12 @@ const {chromium}=require('playwright');
       P.subtitles=[{sid:"one",start:0,end:1,text:"First",timingState:"estimated"},{sid:"two",start:3,end:4,text:"Second",timingState:"estimated"}];
       selection.clear();selected=null;selectedSub=-1;updateProjectUI();
       aiLocal=()=>true;
-      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.5"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
+      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:3,editorVersion:"1.5.6"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
     });
     await page.locator('#autoAlignMain').click();
     await page.waitForFunction(()=>P.subtitles.every(q=>q.timingState==="ai-candidate"));
     assert.equal(await page.evaluate(()=>P.subtitles[0].start),2);
+    assert.equal(await page.evaluate(()=>P.subtitles[0].end),3.35);
     assert.equal(unexpectedDialogs,0);
     await page.keyboard.press('Control+z');
     assert.equal(await page.evaluate(()=>P.subtitles[0].start),0);

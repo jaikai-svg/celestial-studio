@@ -110,6 +110,14 @@ run('undoSync()');assert.equal(run('P.subtitles.find(q=>q.sid==="one").start'),0
 assert.equal(run('P.subtitles.find(q=>q.sid==="three").timingState'),"estimated");
 assert.equal(run('aiPlan(P.subtitles,[{index:0,status:"candidate",start:2.5,end:3.5,coverage:1},{index:1,status:"unmatched"},{index:2,status:"candidate",start:14,end:20,coverage:1}],{start:0,length:15},30).proposed.length'),0);
 assert.throws(()=>run('aiPlan(P.subtitles,[],{start:0,length:15},30)'));
+// New tail hold cannot create overlap or overwrite adjusted times.
+run('let padCues=[{sid:"a",start:0,end:1,timingState:"estimated"},{sid:"b",start:1,end:2,timingState:"estimated"},{sid:"c",start:4,end:5,timingState:"adjusted"},{sid:"d",start:6,end:7,timingState:"estimated"}],padResults=[{index:0,status:"candidate",coverage:1,start:0,end:1},{index:1,status:"candidate",coverage:1,start:1.2,end:3.9},{index:2,status:"candidate",coverage:1,start:4,end:5},{index:3,status:"candidate",coverage:1,start:6,end:7.9}],padPlan=aiPlan(padCues,padResults,{start:0,length:8},8,.35)');
+assert.equal(run('padPlan.proposed[0].end'),1.2);
+assert.equal(run('padPlan.proposed[1].end'),4);
+assert.equal(run('padPlan.proposed[2].end'),8);
+assert.equal(run('padPlan.fixed'),1);
+assert.equal(run('aiPlan(padCues,padResults,{start:0,length:8},8,0).proposed[0].end'),1);
+assert.equal(run('aiPlan(padCues,padResults,{start:0,length:8},8,.75).proposed[0].end'),1.2);
 console.log("PASS: V1.4 AI candidate mapping, timing-state persistence, manual protection, rollback and bounds/conflict rejection");
 
 

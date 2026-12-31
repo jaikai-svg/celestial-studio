@@ -18,7 +18,13 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.5 — AI Launcher Recovery
+## Current version: 1.5.6 — Row Marquee & Lyric Tail
+
+- Drag from an empty area within a timeline row to marquee-select only that row's intersecting clips. Ctrl/Shift adds to the existing selection; a simple click still seeks. Escape cancels without moving anything; extending past the viewport scrolls horizontally. Use existing group move/trim, copy/delete and undo.
+- Optional local alignment revision 3 uses a second, bounded context search for a unique contiguous ASR window with limited transcription substitutions. It uses real recognized word timestamps, rejects ambiguous competing matches and does not fabricate missing syllables. Existing candidate and low-confidence semantics remain.
+- AI alignment provides adjustable 0–0.75 s subtitle tail hold (default 0.35 s), bounded by the next cue and audio/video end. Original recognized timing remains the basis; this is a display hold, not an acoustic measurement. Manual start/end markers, adjusted and calibrated cues are protected on rerun. Review remains necessary.
+
+## 1.5.5 — AI Launcher Recovery
 
 - The main launcher no longer silently opens manual mode after an incomplete installation. It checks the folder, model files and dependency imports; prompts explicitly for repair (R), manual mode (M) or quit (Q). Existing model files are reused; setup installs dependencies and verifies readiness before launch.
 - The editor shows the AI connection state, explains an old server version or missing model, and reports connection failures separately from alignment failures. Close the previous engine before starting a newer version. Save existing drafts as project files before switching between file and loopback origins.

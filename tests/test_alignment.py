@@ -37,6 +37,22 @@ class Alignment(unittest.TestCase):
         self.assertEqual([r["status"] for r in result],["candidate","candidate","candidate"])
         self.assertEqual([r["start"] for r in result],[1,4,8])
         self.assertEqual(result[2]["reason"],"context_matched")
+    def test_recover_boundary_typo_only_in_unique_local_window(self):
+        result=align_lines(["alpha", "bravo", "omega"],
+                           words([("alpha",1,2),("xravo",3,4),("omega",6,7)]),10)
+        self.assertEqual(result[1]["status"],"candidate")
+        self.assertEqual(result[1]["reason"],"local_context")
+        self.assertEqual((result[1]["start"],result[1]["end"]),(3,4))
+        self.assertEqual(result[1]["coverage"],.8)
+
+    def test_recovery_does_not_invent_missing_or_choose_equal_repeats(self):
+        for middle in ([], [("xravo",3,4),("xravo",4.5,5.5)], [("ravo",3,4)]):
+            result=align_lines(["alpha", "bravo", "omega"],
+                               words([("alpha",1,2),*middle,("omega",6,7)]),10)
+            self.assertEqual(result[1]["status"],"unmatched")
+            self.assertNotIn("end",result[1])
+        self.assertEqual(align_lines(["bravo"],words([("xravo",3,4)]),10)[0]["status"],"unmatched")
+
     def test_repeat_missing(self):
         result=align_lines(["repeat this","repeat this"],words([("repeat this",1,2)]),10)
         self.assertTrue(all(r["status"]=="unmatched" for r in result))
