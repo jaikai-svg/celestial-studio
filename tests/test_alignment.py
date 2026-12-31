@@ -2,6 +2,9 @@ import http.client
 import threading
 import sys
 import unittest
+import tempfile
+from unittest.mock import patch
+import json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"ai"))
 from align import align_lines, lcs_matches, normalize
@@ -49,6 +52,18 @@ class Alignment(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_payload(p)
 
+    def test_startup_reports_missing_or_empty_model_and_dependencies(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(server.align, "MODEL_DIR", Path(folder)):
+            self.assertIn("model", server.engine_check())
+            for name in ("config.json", "tokenizer.json", "model.bin"):
+                (Path(folder) / name).touch()
+            self.assertFalse(server.align.model_ready())
+            for name in ("config.json", "tokenizer.json", "model.bin"):
+                (Path(folder) / name).write_bytes(b"fixture")
+            self.assertTrue(server.align.model_ready())
+            with patch.dict(sys.modules, {"faster_whisper": None}):
+                self.assertIn("dependency check failed", server.engine_check())
+
     def test_local_http_boundary(self):
         old_port = server.PORT
         srv = server.ThreadingHTTPServer((server.HOST, 0), server.Handler)
@@ -68,7 +83,9 @@ class Alignment(unittest.TestCase):
             self.assertEqual(status,200)
             self.assertIn(b"V1.4",content)
             self.assertEqual(request("GET","/api/status")[0],403)
-            self.assertEqual(request("GET","/api/status",headers={"X-Celestial":"1"})[0],200)
+            status, raw = request("GET","/api/status",headers={"X-Celestial":"1"})
+            self.assertEqual(status,200)
+            self.assertEqual(json.loads(raw)["editorVersion"], server.EDITOR_VERSION)
             self.assertEqual(request("POST","/api/align","{}",{"Content-Type":"application/json","X-Celestial":"1","Origin":"http://example.invalid"})[0],403)
             self.assertEqual(request("GET","/api/job?id=invalid",headers={"X-Celestial":"1"})[0],404)
             self.assertEqual(request("GET","/",headers={"Host":"example.invalid"})[0],403)

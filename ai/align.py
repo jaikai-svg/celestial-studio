@@ -137,7 +137,11 @@ def prepare_model():
     print("Model downloaded. Offline inference ready.")
 
 def model_ready():
-    return all((MODEL_DIR / f).is_file() for f in ("config.json", "model.bin", "tokenizer.json"))
+    try:
+        return all((MODEL_DIR / f).is_file() and (MODEL_DIR / f).stat().st_size > 0
+                   for f in ("config.json", "model.bin", "tokenizer.json"))
+    except OSError:
+        return False
 
 def analyze_pcm(pcm, clip_length, lines, progress, cancel):
     global _MODEL

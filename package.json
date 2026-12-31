@@ -1,6 +1,6 @@
 {
   "name": "celestial-studio-offline-editor",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "private": true,
   "scripts": {
     "test": "node tests/regression.cjs && node tests/audio-repair.cjs"

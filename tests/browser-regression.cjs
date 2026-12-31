@@ -94,6 +94,12 @@ const {chromium}=require('playwright');
     assert.equal(await page.evaluate(()=>JSON.parse(window.savedFile).name),'Browser Test');
     assert.equal(await page.evaluate(()=>window.savedOptions.suggestedName),'Browser Test.celestial.json');
     await page.waitForFunction(()=>!document.getElementById("outputDialog").classList.contains("show"));
+    // Direct file mode tells the user why AI is unavailable, without changing cues.
+    await page.locator('#autoAlignMain').click();
+    assert.match(await page.locator('#aiStatus').textContent(), /手動模式/);
+    assert.match(await page.locator('#aiConnection').textContent(), /AI 未啟動/);
+    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.4"}).includes("舊版")),true);
+    assert.equal(await page.evaluate(()=>aiHealthMessage({ready:false,version:1,alignmentRevision:2,editorVersion:"1.5.5"}).includes("模型缺失")),true);
     // One-click action with a synthetic backend response, no extra confirmation.
     let unexpectedDialogs=0;page.on('dialog',async d=>{unexpectedDialogs++;await d.dismiss()});
     await page.evaluate(()=>{
@@ -102,7 +108,7 @@ const {chromium}=require('playwright');
       P.subtitles=[{sid:"one",start:0,end:1,text:"First",timingState:"estimated"},{sid:"two",start:3,end:4,text:"Second",timingState:"estimated"}];
       selection.clear();selected=null;selectedSub=-1;updateProjectUI();
       aiLocal=()=>true;
-      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:2}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
+      aiAPI=async p=>p==="/api/status"?{ready:true,version:1,alignmentRevision:2,editorVersion:"1.5.5"}:p==="/api/align"?{id:"mock"}:{stage:"done",results:[{index:0,start:2,end:3,coverage:1,status:"candidate"},{index:1,start:7,end:8,coverage:1,status:"candidate"}]};
     });
     await page.locator('#autoAlignMain').click();
     await page.waitForFunction(()=>P.subtitles.every(q=>q.timingState==="ai-candidate"));

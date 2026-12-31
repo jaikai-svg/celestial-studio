@@ -18,7 +18,13 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.4 — Background Export & Lyrics
+## Current version: 1.5.5 — AI Launcher Recovery
+
+- The main launcher no longer silently opens manual mode after an incomplete installation. It checks the folder, model files and dependency imports; prompts explicitly for repair (R), manual mode (M) or quit (Q). Existing model files are reused; setup installs dependencies and verifies readiness before launch.
+- The editor shows the AI connection state, explains an old server version or missing model, and reports connection failures separately from alignment failures. Close the previous engine before starting a newer version. Save existing drafts as project files before switching between file and loopback origins.
+- Windows batch execution and real inference require Windows acceptance; startup checks and browser/API behavior are covered by tests.
+
+## 1.5.4 — Background Export & Lyrics
 
 - WebCodecs worker renders every frame from a frozen project snapshot using the exact scene functions and decoded (optionally repaired) PCM. H.264/AAC MP4 when the environment supports both codecs, otherwise VP8/Opus WebM; explicit foreground MediaRecorder compatibility mode. Keep app open and computer awake, but switch apps/tabs or continue editing. Export fails rather than silently omitting frames.
 - Two-stage opaque preview composition and project-FPS playback updates; preview render resolution adapts to display size during playback only. Full-resolution paused view and exports. Subtitle lanes pack automatically into the lowest available non-overlapping row; visual layer order stays explicit.

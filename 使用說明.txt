@@ -1,4 +1,4 @@
-仙音製所 CELESTIAL STUDIO V1.5.4
+仙音製所 CELESTIAL STUDIO V1.5.5
 ================================
 單一資料夾 · 背景輸出 · 歌詞自動清理
 
@@ -10,7 +10,11 @@
    直接雙擊 Celestial_Studio.html 可開手動模式。
 4. 選裝本機 AI：需 64 位元 Python 3.12，首次執行 Setup_Celestial_AI.bat
    會安裝依賴與下載 Whisper small 約 464 MB 模型（預留約 2 GB）。完成後
-   Start_Celestial.bat 自動偵測並啟動本機 AI，不需重複下載。舊模型請保留。
+   Start_Celestial.bat 檢查 AI 環境及模型後啟動。
+   若缺少 AI，按 R 安裝／修復、M 明確進入手動模式、Q 離開。
+   已有完整模型會保留，不需重新下載。AI 模式網址為 http://127.0.0.1:8765/。
+   歌詞對拍面板會顯示引擎狀態；若舊 AI 仍執行，先關閉舊黑色視窗。
+   從手動模式切換前先儲存完整專案，以免不同瀏覽器來源的草稿不相通。
 
 快速開始
   匯入 MP3/WAV/M4A、封面、SRT 或 TXT；也可同時拖入。
