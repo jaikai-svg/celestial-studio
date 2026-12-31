@@ -18,7 +18,9 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.4.2
+## Current version: 1.4.3
+
+- One-click vocal hiss repair uses the approved center-focused spectral de-esser locally in a cancellable browser Worker, without AI installation. Toggle original/repaired, undo/redo, and export the same active audio. Project stores the original file and versioned effect setting; reopening recomputes the effect, not a second lossy copy. Not source separation or removal of every AI artifact.
 - One-click AI alignment applies evidence-based candidates automatically, without a second confirmation. A single undo restores prior timings. Manual timings and original text remain protected; repeated lyrics use two-direction boundary agreement to reduce ambiguity.
 - Persistent subtitle and visual lane assignments are saved in compatible V1 project files. Horizontal edits never merge separated lanes; drag vertically into an unoccupied same-type lane to merge deliberately.
 - Save/export dialog asks for file name and location only on request. The native browser save-file picker is used when available; otherwise ordinary downloads follow browser settings. Cancel does not save or start a render.

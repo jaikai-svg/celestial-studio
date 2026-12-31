@@ -48,11 +48,11 @@ header{gap:5px;flex-wrap:wrap;min-height:43px}.brand{flex:0 0 auto}.tools{margin
 /* V1.3 lyric-production workflow */
 .syncPanel .syncCurrent{border:1px solid #395e88;background:linear-gradient(140deg,#21364d,#172335);border-radius:9px;padding:10px;margin:8px 0}.syncPanel .syncLyric{font-size:17px;font-weight:700;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.syncPanel .syncNext{font-size:12px;line-height:1.4;color:#9fb2c9;margin-top:7px;overflow-wrap:anywhere}.syncPanel .syncClock{font:17px monospace;color:#7be2d7;display:flex;justify-content:space-between;align-items:center}.syncPanel .row{gap:5px;margin:5px 0}.syncPanel button{font-size:11px;padding:6px 7px}.syncPanel .stamp{background:#2f6db9;font-size:13px;font-weight:700;flex:1;padding:10px 6px}.syncPanel .stamp.end{background:#346b68}.syncPanel .continuous{width:100%;font-weight:700;padding:9px;margin:5px 0}.syncPanel .syncStats{color:#91d9c9;font-size:11px;padding:6px 0}.syncPanel .syncWarning{color:#ffce91;font-size:11px;white-space:pre-wrap;line-height:1.45}.syncPanel .syncAnchor{font:11px monospace;color:#a8c1e4;white-space:pre-wrap;line-height:1.5}.syncPanel .section{border-bottom:1px solid var(--line);padding-bottom:8px}.syncPanel .note{font-size:11px;color:var(--muted);line-height:1.5}.songDialog{display:none;position:fixed;inset:0;background:#060a14cc;z-index:1200;align-items:center;justify-content:center;padding:16px}.songDialog.show{display:flex}.songCard{width:520px;max-width:100%;max-height:90vh;overflow:auto;background:#182433;border:1px solid #57799a;padding:18px;border-radius:12px}.songCard h3{margin:0 0 10px;color:#b5d7ff}.songCard textarea{min-height:160px;resize:vertical}.songCard .row{margin:10px 0;justify-content:flex-end}.songCard label.switch{margin:10px 0;color:var(--muted)}.syncStatusTag{font-size:10px;border-radius:4px;background:#2b4653;color:#98e4d7;padding:2px 5px;margin-left:5px}.syncStatusTag.pending{background:#473a2c;color:#ffd59b}.tabs button{white-space:nowrap}.subtitleTools{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}.subtitleTools button{font-size:11px;padding:5px 6px}
 </style></head><body>
-<header><div class="brand">仙音製所 <span class="pill">V1.4.2</span><small>CELESTIAL STUDIO · MUSIC VIDEO EDITOR</small></div><div class="tools"><button id="new">新專案</button><button id="nextSong" title="保存目前版型，快速建立下一首歌">下一首歌</button><button id="open">開啟專案</button><button id="save">儲存專案</button><button id="styleImport">套用舊專案／風格</button><button id="styleExport">儲存風格</button><button id="quickExport" title="從目前播放頭試輸出 10 秒">試輸出10s</button><button class="primary" id="export">輸出影片</button></div></header><div class="workspacebar"><div class="dock-buttons"><span class="modeLabel">工作台</span><button id="dockLeft" title="顯示／隱藏素材與圖層">素材／圖層</button><button id="dockRight">屬性／字幕</button><button id="dockTime">時間軸</button><button id="modeSubs">字幕模式</button><button id="modeSync">歌詞對拍</button><button id="autoAlignMain" class="primary" title="匯入歌曲與原詞後一鍵對齊">AI 自動對齊</button><button id="modeView">純預覽</button><button id="resetLayout">還原版面</button></div><div class="quick-actions"><span id="saveIndicator" class="ready">新專案</span><span id="recoveryIndicator" class="recovery">本機草稿</span><button id="restoreDraft">復原草稿</button><button id="importBatch">多檔匯入</button><button id="helpKeys">快捷鍵</button></div></div>
+<header><div class="brand">仙音製所 <span class="pill">V1.4.3</span><small>CELESTIAL STUDIO · MUSIC VIDEO EDITOR</small></div><div class="tools"><button id="new">新專案</button><button id="nextSong" title="保存目前版型，快速建立下一首歌">下一首歌</button><button id="open">開啟專案</button><button id="save">儲存專案</button><button id="styleImport">套用舊專案／風格</button><button id="styleExport">儲存風格</button><button id="quickExport" title="從目前播放頭試輸出 10 秒">試輸出10s</button><button class="primary" id="export">輸出影片</button></div></header><div class="workspacebar"><div class="dock-buttons"><span class="modeLabel">工作台</span><button id="dockLeft" title="顯示／隱藏素材與圖層">素材／圖層</button><button id="dockRight">屬性／字幕</button><button id="dockTime">時間軸</button><button id="modeSubs">字幕模式</button><button id="modeSync">歌詞對拍</button><button id="autoAlignMain" class="primary" title="匯入歌曲與原詞後一鍵對齊">AI 自動對齊</button><button id="modeView">純預覽</button><button id="resetLayout">還原版面</button></div><div class="quick-actions"><span id="saveIndicator" class="ready">新專案</span><span id="recoveryIndicator" class="recovery">本機草稿</span><button id="restoreDraft">復原草稿</button><button id="importBatch">多檔匯入</button><button id="helpKeys">快捷鍵</button></div></div>
 <div id="exportbox" class="exportbox"><div class="row"><strong id="exportLabel">輸出中</strong><button id="cancelExport" class="danger small">取消輸出</button></div><progress id="progress" max="1" value="0"></progress><div class="muted">輸出時請保持此視窗在前景，勿關閉或切換分頁。影片以實際播放時間錄製。</div></div>
 <main class="layout">
 <aside class="panel leftDock" id="leftPanel"><h2 class="moduleHeader"><span>01　匯入與圖層</span><button id="hideLeft" title="隱藏素材模組">‹ 隱藏</button></h2><div class="body">
-<div class="section"><h3>素材</h3><div class="row"><button id="addAudio">＋ 音樂</button><button id="addBg">＋ 封面</button><button id="addSrt">＋ SRT</button></div><div id="assets" class="muted help">尚未匯入音樂或封面。支援 MP3、WAV、M4A、PNG、JPG。</div></div>
+<div class="section"><h3>素材</h3><div class="row"><button id="addAudio">＋ 音樂</button><button id="addBg">＋ 封面</button><button id="addSrt">＋ SRT</button></div><div id="assets" class="muted help">尚未匯入音樂或封面。支援 MP3、WAV、M4A、PNG、JPG。</div><div class="row"><button id="audioRepair" class="primary" disabled title="本機動態去齒音，保留原音；再次點擊切換">一鍵人聲修復</button></div><div id="audioRepairState" class="muted" aria-live="polite">原音 · 去齒音與高頻毛刺</div></div>
 <div class="section"><h3>影片設定</h3><div class="grid2"><div class="field"><label>畫布</label><select id="ratio"><option value="16:9">YouTube 16:9</option><option value="9:16">Shorts 9:16</option><option value="1:1">方形 1:1</option></select></div><div class="field"><label>輸出畫質</label><select id="quality"><option value="1080">1080p</option><option value="720">720p</option></select></div><div class="field"><label>長度 (秒，0 自動)</label><input id="duration" type="number" min="0" step=".1" value="0"></div><div class="field"><label>幀率</label><select id="fps"><option>30</option><option>24</option></select></div></div></div>
 <div class="section"><h3>圖層（上方位於前景）</h3><div class="listactions"><button id="addText">＋文字</button><button id="addImage">＋圖片</button><button id="addMask">＋遮罩</button><button id="addViz">＋音樂特效</button></div><div id="layers"></div><div class="listactions"><button id="up">↑ 上移</button><button id="down">↓ 下移</button><button id="clone" title="在原位置複製選取圖層／字幕 (Ctrl+D)">複製</button><button id="deleteLayer" class="danger" title="刪除選取圖層 (Delete)">刪除</button></div></div>
 <div class="muted">字幕為獨立最上層。選取任意圖層後，在右側直接調整；可拖曳預覽中的文字或圖片位置。</div></div></aside>
@@ -117,13 +117,112 @@ function render(t=position){let W=C.width,H=C.height;let backdrop=ctx.createLine
  let subs=P.subtitles.filter(s=>t>=s.start&&t<s.end);for(let s of subs){drawText({...P.subtitleStyle,start:s.start,end:s.end},t,s.text)}updateResizeBox()}
 function updateTime(t){position=clamp(t,0,duration());updateCueDisplay();$("seek").value=position;$("clock").textContent=hh(position)+" / "+hh(duration());updatePlayhead();render(position)}
 function ensureAudio(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();return AC}
-async function loadAudioData(data){if(!data){audioBuffer=null;return}let ac=ensureAudio();audioBuffer=await ac.decodeAudioData(fromData(data));analysisCache.clear()}
+// V1.4.3: deterministic, center-focused de-essing. Worker-only DSP; no network or model.
+// Matches the approved offline spectral repair: 2048 Hann, 512 hop, dynamic 5–13 kHz.
+function repairPCM(channels,rate,progress=()=>{}){
+ const N=2048,H=512,B=N/2+1,L=channels[0]?.length||0;
+ if(channels.length<1||channels.length>2||!L||channels.some(c=>c.length!==L)||rate<16000||L/rate>600||L>30000000)throw Error("人聲修復支援 10 分鐘內的單／雙聲道音樂（最高 3000 萬取樣）");
+ const frames=Math.ceil(L/H)+1,window=Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)),rev=new Uint16Array(N),cos=new Float64Array(N/2),sin=new Float64Array(N/2);
+ for(let i=0;i<N;i++){let x=i,r=0;for(let b=0;b<11;b++){r=(r<<1)|(x&1);x>>=1}rev[i]=r}
+ for(let i=0;i<N/2;i++){cos[i]=Math.cos(2*Math.PI*i/N);sin[i]=Math.sin(2*Math.PI*i/N)}
+ function fft(re,im,inverse=false){
+  for(let i=0;i<N;i++){let k=rev[i];if(k>i){let a=re[i];re[i]=re[k];re[k]=a;a=im[i];im[i]=im[k];im[k]=a}}
+  for(let size=2;size<=N;size*=2){let half=size/2,step=N/size;
+   for(let i=0;i<N;i+=size)for(let j=0;j<half;j++){let a=i+j,b=a+half,k=j*step,c=cos[k],s=(inverse?1:-1)*sin[k],r=re[b]*c-im[b]*s,q=re[b]*s+im[b]*c;re[b]=re[a]-r;im[b]=im[a]-q;re[a]+=r;im[a]+=q}
+  }
+  if(inverse)for(let i=0;i<N;i++){re[i]/=N;im[i]/=N}
+ }
+ const re=new Float64Array(N),im=new Float64Array(N),sr=new Float64Array(N),si=new Float64Array(N),voice=new Float64Array(frames),ratio=new Float64Array(frames);
+ const left=channels[0],right=channels[1]||left,stereo=channels.length===2;
+ function frame(at,withSide){for(let k=0;k<N;k++){let j=at+k-N/2,a=j>=0&&j<L?left[j]:0,b=j>=0&&j<L?right[j]:0;re[k]=(a+b)*.5*window[k];im[k]=0;if(withSide){sr[k]=(a-b)*.5*window[k];si[k]=0}}fft(re,im);if(withSide)fft(sr,si)}
+ for(let j=0;j<frames;j++){
+  frame(j*H,false);let v=0,h=0;
+  for(let k=0;k<B;k++){let f=k*rate/N,p=(re[k]*re[k]+im[k]*im[k])/(N*N/4);if(f>=350&&f<3500)v+=p;if(f>=5000&&f<13000)h+=p}
+  voice[j]=v;ratio[j]=10*Math.log10((h+1e-12)/(v+1e-12));if(j%128===0)progress(j/frames*.35);
+ }
+ let sorted=Array.from(voice).sort((a,b)=>a-b),index=(frames-1)*.3,lo=Math.floor(index),floor=sorted[lo]+(sorted[Math.ceil(index)]-sorted[lo])*(index-lo);
+ let kernel=Array.from({length:7},(_,i)=>Math.exp(-.5*((i-3)/.8)**2)),sum=kernel.reduce((a,b)=>a+b,0);kernel=kernel.map(v=>v/sum);
+ const env=new Float64Array(frames);let last=0;
+ for(let j=0;j<frames;j++){let r=0;for(let k=-3;k<=3;k++){let i=j+k;if(i<0)i=-i-1;if(i>=frames)i=2*frames-i-1;i=Math.max(0,Math.min(frames-1,i));r+=ratio[i]*kernel[k+3]}let active=Math.max(0,Math.min(1,(10*Math.log10(voice[j]+1e-13)-10*Math.log10(floor+1e-13))/15)),target=Math.min(6,Math.max(0,(r+17)*.48))*active;last+=(target>last ? .48 : .12)*(target-last);env[j]=last}
+ function interp(x,xx,yy){for(let i=1;i<xx.length;i++)if(x<=xx[i])return yy[i-1]+(yy[i]-yy[i-1])*(x-xx[i-1])/(xx[i]-xx[i-1]);return yy.at(-1)}
+ const base=new Float64Array(B),shape=new Float64Array(B);
+ for(let k=0;k<B;k++){let f=k*rate/N;base[k]=interp(f,[0,3500,5000,6500,8500,12000,15000,24000],[0,0,.15,.65,1.3,1.5,1.2,1]);shape[k]=interp(f,[0,3000,4200,5000,6500,8500,12000,15500,19000,24000],[0,0,.08,.45,.9,1,1,.78,.5,.3])}
+ let out=channels.map(()=>new Float32Array(L)),norm=new Float32Array(L);
+ for(let j=0;j<frames;j++){
+  frame(j*H,stereo);
+  for(let k=0;k<B;k++){
+   let g=Math.pow(10,-(base[k]+shape[k]*env[j])/20),s=Math.pow(10,-(base[k]*.10+shape[k]*env[j]*.12)/20);
+   re[k]*=g;im[k]*=g;if(stereo){sr[k]*=s;si[k]*=s}
+   if(k>0&&k<N/2){re[N-k]*=g;im[N-k]*=g;if(stereo){sr[N-k]*=s;si[N-k]*=s}}
+  }
+  fft(re,im,true);if(stereo)fft(sr,si,true);
+  for(let k=0;k<N;k++){let i=j*H+k-N/2;if(i<0||i>=L)continue;let w=window[k],m=re[k],s=stereo?sr[k]:0;out[0][i]+=(m+s)*w;if(stereo)out[1][i]+=(m-s)*w;norm[i]+=w*w}
+  if(j%128===0)progress(.35+j/frames*.65)
+ }
+ let peak=0;for(let c of out)for(let i=0;i<L;i++){c[i]/=norm[i]||1;if(!Number.isFinite(c[i]))throw Error("修復結果無效");peak=Math.max(peak,Math.abs(c[i]))}
+ if(peak>.999)for(let c of out)for(let i=0;i<L;i++)c[i]*=.999/peak;
+ progress(1);return out
+}
+const REPAIR_MODE="deess-v1",repairCache=new WeakMap();
+let originalAudioBuffer=null,repairJob=null,audioLoadSerial=0;
+function updateRepairUI(){
+ let b=$("audioRepair"),label=$("audioRepairState");
+ b.disabled=recording||(!audioBuffer&&!repairJob);
+ b.textContent=repairJob?"取消修復":P.audio?.repair===REPAIR_MODE?"切回原音":"一鍵人聲修復";
+ b.classList.toggle("activeDock",P.audio?.repair===REPAIR_MODE);
+ label.textContent=repairJob?"本機修復中 "+Math.round(repairJob.progress*100)+"%":P.audio?.repair===REPAIR_MODE?"已修復 · 預覽與輸出同步":"原音 · 去齒音與高頻毛刺";
+}
+function cancelRepairJob(){
+ if(!repairJob)return;let j=repairJob;repairJob=null;j.worker.terminate();j.reject(new DOMException("修復已取消","AbortError"));updateRepairUI();
+}
+function invalidateAudioWork(){audioLoadSerial++;cancelRepairJob()}
+async function repairBuffer(original){
+ let cached=repairCache.get(original);if(cached)return cached;
+ if(repairJob)throw Error("音質修復正在進行");
+ if(!original||original.numberOfChannels>2||original.duration>600||original.length>30000000||original.sampleRate<16000)throw Error("人聲修復支援 10 分鐘內的單／雙聲道音樂");
+ const url=URL.createObjectURL(new Blob(["const repairPCM="+repairPCM.toString()+";onmessage=e=>{try{const channels=e.data.channels.map(x=>new Float32Array(x));const out=repairPCM(channels,e.data.rate,p=>postMessage({progress:p}));const result=out.map(x=>x.buffer);postMessage({result},result)}catch(error){postMessage({error:error.message})}}"],{type:"text/javascript"}));
+ let worker;try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+ try{
+  const result=await new Promise((resolve,reject)=>{
+   let job=repairJob={worker,reject,progress:0};updateRepairUI();
+   worker.onmessage=e=>{if(repairJob!==job)return;if(e.data.error)reject(Error(e.data.error));else if(e.data.result)resolve(e.data.result);else{job.progress=e.data.progress;updateRepairUI()}};
+   worker.onerror=e=>reject(Error(e.message||"修復工作失敗"));
+   const channels=Array.from({length:original.numberOfChannels},(_,i)=>original.getChannelData(i).slice().buffer);worker.postMessage({channels,rate:original.sampleRate},channels)
+  });
+  let buffer=ensureAudio().createBuffer(original.numberOfChannels,original.length,original.sampleRate);
+  for(let i=0;i<result.length;i++)buffer.copyToChannel(new Float32Array(result[i]),i);
+  repairCache.set(original,buffer);return buffer;
+ }finally{worker.terminate();if(repairJob?.worker===worker){repairJob=null;updateRepairUI()}}
+}
+async function toggleAudioRepair(){
+ if(recording||pendingOutput)return;
+ if(repairJob){invalidateAudioWork();status("已取消音質修復，原音不變");return}
+ if(!P.audio||!audioBuffer)return;
+ let project=P,asset=P.audio,original=originalAudioBuffer||audioBuffer;
+ if(asset.repair===REPAIR_MODE){let was=playing;pause();beginEdit();delete asset.repair;audioBuffer=original;analysisCache.clear();waveMemo=null;updateProjectUI();if(was)startPlay();status("已切回原音 · 可一鍵切回修復版");return}
+ try{
+  let repaired=await repairBuffer(original);
+  if(P!==project||P.audio!==asset||originalAudioBuffer!==original||recording)return;
+  let was=playing;pause();beginEdit();asset.repair=REPAIR_MODE;audioBuffer=repaired;analysisCache.clear();waveMemo=null;updateProjectUI();if(was)startPlay();status("人聲修復完成 · 影片輸出將使用修復音訊 · Ctrl+Z 復原");
+ }catch(e){if(e.name!=="AbortError"&&P===project&&P.audio===asset)status(e.message+" · 原音不變")}
+}
+$("audioRepair").onclick=toggleAudioRepair;
+
+async function loadAudioData(data,mode){
+ invalidateAudioWork();let serial=audioLoadSerial;
+ if(!data){audioBuffer=null;originalAudioBuffer=null;analysisCache.clear();return}
+ let original=await ensureAudio().decodeAudioData(fromData(data));
+ if(serial!==audioLoadSerial)throw new DOMException("音樂讀取已取消","AbortError");
+ let active=mode===REPAIR_MODE?await repairBuffer(original):original;
+ if(serial!==audioLoadSerial||recording)throw new DOMException("音樂讀取已取消","AbortError");
+ audioBuffer=active;originalAudioBuffer=original;analysisCache.clear();waveMemo=null;
+}
 function stopSound(){if(source){try{source.stop()}catch{}try{source.disconnect()}catch{}source=null}}
 function pause(){if(playing){position=clamp(startPos+(performance.now()-startedAt)/1000,0,duration())}playing=false;++renderToken;stopSound();$("play").textContent="▶ 播放";updateTime(position)}
 async function startPlay(){if(recording)return;if(playing){pause();return}if(position>=duration()-.02)position=0;let loop=loopSpan();if(loop&&(position<loop.start||position>=loop.end-.005))position=loop.start;const ac=ensureAudio();await ac.resume();startPos=position;startedAt=performance.now();playing=true;$("play").textContent="Ⅱ 暫停";scheduleAudio(ac.destination,position);let token=++renderToken;function tick(now){if(!playing||token!==renderToken)return;let t=startPos+(now-startedAt)/1000;let loop=loopSpan();if(loop&&t>=loop.end){pause();updateTime(loop.start);startPlay();return}if(t>=duration()){pause();updateTime(duration());return}updateTime(t);requestAnimationFrame(tick)}requestAnimationFrame(tick)}
 function seek(t){if(recording)return;let was=playing;pause();updateTime(t);if(was)startPlay()}
 function safeNum(v,f=0){return Number.isFinite(Number(v))?Number(v):f}
-function updateProjectUI(){markChanged();cleanSelection();let [w,h]=canvasSize();C.width=w;C.height=h;$("canvasLabel").textContent=w+" × "+h;$("ratio").value=P.ratio;$("quality").value=P.quality;$("fps").value=P.fps;$("duration").value=P.duration;$("seek").max=duration();let bg=P.layers.find(l=>l.type==="background");$("assets").textContent="音樂："+(P.audio?.name||"未匯入")+(audioBuffer?" · "+hh(audioBuffer.duration):"")+"\n封面："+(bg?.name&&bg.data?bg.name:"未匯入")+"\n字幕："+P.subtitles.length+" 句";$("assets").style.whiteSpace="pre-line";renderLayers();drawTimeline();renderProperties();renderSubList();updateTime(position);fitPreview()}
+function updateProjectUI(){updateRepairUI();markChanged();cleanSelection();let [w,h]=canvasSize();C.width=w;C.height=h;$("canvasLabel").textContent=w+" × "+h;$("ratio").value=P.ratio;$("quality").value=P.quality;$("fps").value=P.fps;$("duration").value=P.duration;$("seek").max=duration();let bg=P.layers.find(l=>l.type==="background");$("assets").textContent="音樂："+(P.audio?.name||"未匯入")+(audioBuffer?" · "+hh(audioBuffer.duration):"")+"\n封面："+(bg?.name&&bg.data?bg.name:"未匯入")+"\n字幕："+P.subtitles.length+" 句";$("assets").style.whiteSpace="pre-line";renderLayers();drawTimeline();renderProperties();renderSubList();updateTime(position);fitPreview()}
 function addField(root,obj,k,label,opts={}){let box=document.createElement("div");box.className="field";let lab=document.createElement("label");lab.textContent=label;box.append(lab);let el=document.createElement(opts.options?"select":opts.area?"textarea":"input");el.dataset.key=k;if(opts.options){for(let p of opts.options){let [v,t]=Array.isArray(p)?p:[p,p],op=document.createElement("option");op.value=v;op.textContent=t;el.append(op)}}else if(opts.area){el.rows=opts.rows||3}else{el.type=opts.type||"number";if(opts.min!=null)el.min=opts.min;if(opts.max!=null)el.max=opts.max;if(opts.step!=null)el.step=opts.step}
  el.value=obj[k]??opts.default??"";if(el.type==="checkbox")el.checked=obj[k]!==false;
  el.addEventListener("focus",beginEdit);el.addEventListener("blur",closeHistoryGroup);el.addEventListener("input",()=>{if(recording)return;let val=el.type==="checkbox"?el.checked:(el.type==="number"||el.type==="range")?safeNum(el.value):el.value;if(typeof val==="number"){if(opts.min!=null)val=Math.max(opts.min,val);if(opts.max!=null)val=Math.min(opts.max,val)}obj[k]=val;applyMultiProperty(obj,k,val);render(position);markChanged(el);if(k==="name"||k==="visible")renderLayers();if(k==="start"||k==="end"||(obj===P.audio&&["offset","length"].includes(k))){drawTimeline();$("seek").max=duration();updateTime(position)}});box.append(el);root.append(box);return el}
@@ -142,17 +241,17 @@ function renderLayers(){let root=$("layers");root.replaceChildren();for(let l of
 function tabTo(t){tab=t;for(const [key,button,prop] of [["layer","tabLayer","propLayer"],["style","tabStyle","propStyle"],["sub","tabSub","propSub"],["sync","tabSync","propSync"]]){$(button).classList.toggle("sel",key===t);$(prop).classList.toggle("hidden",key!==t)}if(t==="sync")renderSyncPanel()}
 function renderSubList(){P.subtitles.forEach(ensureSubId);let list=$("subList");list.replaceChildren();$("subCount").textContent=P.subtitles.length+" 句字幕";P.subtitles.forEach((s,i)=>{let d=document.createElement("div");d.className="subrow"+((selectedSub===i||selection.has("s:"+s.sid))?" active":"");let a=document.createElement("small");a.textContent=hh(s.start,true)+" → "+hh(s.end,true);let tag=document.createElement("span");tag.className="syncStatusTag"+(s.timingState==="timed"?"":" pending");tag.textContent=timingLabel(s.timingState);a.append(tag);let b=document.createElement("b");b.textContent=s.text;d.append(a,b);d.onclick=e=>{let key="s:"+ensureSubId(s);setSelection(key,e);showSelection(key);seek(s.start)};list.append(d)});let s=P.subtitles[selectedSub];for(let [id,k] of [["subStart","start"],["subEnd","end"],["subText","text"]]){$(id).value=s?.[k]??"";$(id).disabled=!s}renderSyncPanel()}
 function layerAdd(l){if(recording)return;beginEdit();P.layers.push(l);selected=l.id;selectedSub=-1;selection.clear();selection.add("l:"+l.id);anchorKey="l:"+l.id;updateProjectUI();tabTo("layer")}
-function newProject(){pause();selection.clear();analysisCache.clear();P=initial();audioBuffer=null;imageCache.clear();selected=P.layers[0].id;selectedSub=-1;position=0;updateProjectUI();status("已建立新專案")}
-function normalProject(raw){if(!raw||raw.version!==1||!Array.isArray(raw.layers)||!Array.isArray(raw.subtitles))throw new Error("不是相容的仙音製所 V1 專案");let d=initial();return {...d,...raw,ratio:["16:9","9:16","1:1"].includes(raw.ratio)?raw.ratio:"16:9",quality:[720,1080].includes(Number(raw.quality))?Number(raw.quality):1080,fps:[24,30].includes(Number(raw.fps))?Number(raw.fps):30,subtitleStyle:{...baseText(),...raw.subtitleStyle},subtitles:raw.subtitles.filter(s=>Number.isFinite(Number(s.start))&&Number(s.end)>Number(s.start)).map(s=>({start:Number(s.start),end:Number(s.end),text:String(s.text||""),...(validLane(s.lane)?{lane:s.lane}:{}),timingState:["imported","estimated","start-marked","end-marked","timed","calibrated","adjusted","ai-candidate","ai-unmatched"].includes(s.timingState)?s.timingState:"imported"})),layers:raw.layers.filter(l=>["background","text","image","mask","visualizer"].includes(l.type)).map(l=>({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid(),scaleX:l.scaleX??100,scaleY:l.scaleY??100,lane:validLane(l.lane)?l.lane:undefined}))}}
+function newProject(){invalidateAudioWork();originalAudioBuffer=null;pause();selection.clear();analysisCache.clear();P=initial();audioBuffer=null;imageCache.clear();selected=P.layers[0].id;selectedSub=-1;position=0;updateProjectUI();status("已建立新專案")}
+function normalProject(raw){if(!raw||raw.version!==1||!Array.isArray(raw.layers)||!Array.isArray(raw.subtitles))throw new Error("不是相容的仙音製所 V1 專案");let d=initial();return {...d,...raw,audio:raw.audio?{...raw.audio,repair:raw.audio.repair===REPAIR_MODE?REPAIR_MODE:undefined}:null,ratio:["16:9","9:16","1:1"].includes(raw.ratio)?raw.ratio:"16:9",quality:[720,1080].includes(Number(raw.quality))?Number(raw.quality):1080,fps:[24,30].includes(Number(raw.fps))?Number(raw.fps):30,subtitleStyle:{...baseText(),...raw.subtitleStyle},subtitles:raw.subtitles.filter(s=>Number.isFinite(Number(s.start))&&Number(s.end)>Number(s.start)).map(s=>({start:Number(s.start),end:Number(s.end),text:String(s.text||""),...(validLane(s.lane)?{lane:s.lane}:{}),timingState:["imported","estimated","start-marked","end-marked","timed","calibrated","adjusted","ai-candidate","ai-unmatched"].includes(s.timingState)?s.timingState:"imported"})),layers:raw.layers.filter(l=>["background","text","image","mask","visualizer"].includes(l.type)).map(l=>({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid(),scaleX:l.scaleX??100,scaleY:l.scaleY??100,lane:validLane(l.lane)?l.lane:undefined}))}}
 function exportStyle(){return {version:1,kind:"style",subtitleStyle:clone(P.subtitleStyle),layers:P.layers.filter(l=>l.type==="text"||l.type==="mask"||l.type==="visualizer").map(l=>({...l})),background:((l)=>l?{motion:l.motion,scale:l.scale,x:l.x,y:l.y,opacity:l.opacity,fit:l.fit,maskShape:l.maskShape,maskX:l.maskX,maskY:l.maskY,maskW:l.maskW,maskH:l.maskH,fade:l.fade,scaleX:l.scaleX,scaleY:l.scaleY}:null)(P.layers.find(l=>l.type==="background"))}}
 let styleOnly=false;
 function applyStyle(raw,only=false){if(raw.version!==1||!raw.subtitleStyle)throw new Error("不是仙音製所的風格或專案");P.subtitleStyle={...baseText(),...raw.subtitleStyle};if(only){updateProjectUI();status("已套用字幕樣式，原有圖層與字幕內容不變。");return}let ls=raw.layers||[];let bg=raw.background||ls.find(l=>l.type==="background");let currentBg=P.layers.find(l=>l.type==="background");if(bg&&currentBg){for(let k of ["motion","scale","x","y","opacity","fit","maskShape","maskX","maskY","maskW","maskH","fade","scaleX","scaleY"])if(bg[k]!=null)currentBg[k]=bg[k]}P.layers=P.layers.filter(l=>l.type!=="text"&&l.type!=="mask"&&l.type!=="visualizer");for(let l of ls.filter(l=>l.type==="text"||l.type==="mask"||l.type==="visualizer"))P.layers.push({...baseLayer(l.type),...(l.type==="text"?baseText():{}),...l,id:uid()});selected=P.layers.at(-1)?.id;updateProjectUI();status("已套用字幕、文字、遮罩及封面動作風格，保留本專案音樂、SRT 和圖片。")}
-function fileBind(input,button,fn){$(button).onclick=()=>{if(!recording)$(input).click()};$(input).onchange=async()=>{let f=$(input).files[0];$(input).value="";if(!f)return;try{pause();status("讀取 "+f.name+" …");await fn(f)}catch(e){status("讀取失敗："+e.message);alert(e.message)}}}
+function fileBind(input,button,fn){$(button).onclick=()=>{if(!recording)$(input).click()};$(input).onchange=async()=>{let f=$(input).files[0];$(input).value="";if(!f)return;try{pause();status("讀取 "+f.name+" …");await fn(f)}catch(e){if(e.name==="AbortError"){status(e.message);return}status("讀取失敗："+e.message);alert(e.message)}}}
 fileBind("fileAudio","addAudio",async f=>{let data=await asData(f);await loadAudioData(data);P.audio={name:f.name,data,start:0,offset:0,length:audioBuffer.duration};selection.clear();selection.add("a");selected=null;selectedSub=-1;anchorKey="a";updateProjectUI();showSelection("a");status("已匯入音樂："+f.name)});
 fileBind("fileBg","addBg",async f=>{let b=P.layers.find(l=>l.type==="background");if(!b){b=baseLayer("background");P.layers.unshift(b)}b.data=await asData(f);b.name=f.name;await allImagesReady();selected=b.id;selectedSub=-1;selection.clear();selection.add("l:"+b.id);anchorKey="l:"+b.id;updateProjectUI();status("已匯入封面："+f.name)});
 fileBind("fileImage","addImage",async f=>{let l=baseLayer("image",{name:f.name,data:await asData(f),fit:"contain"});layerAdd(l);await allImagesReady();render(position);status("已新增圖片圖層："+f.name)});
 fileBind("fileSrt","addSrt",async f=>{let wasSync=tab==="sync";let ss=parseSrt(await decodeSubtitleFile(f));if(!ss.length)throw new Error("找不到有效 SRT 時間碼（請以 UTF-8 儲存）");P.subtitles=ss;selection.clear();selectedSub=0;updateProjectUI();tabTo(wasSync?"sync":"sub");status("已匯入 "+ss.length+" 句字幕，可編輯時間與文字。")});
-fileBind("fileOpen","open",async f=>{let raw=JSON.parse(await f.text());let next=normalProject(raw);await loadAudioData(next.audio?.data);P=next;selection.clear();analysisCache.clear();imageCache.clear();await allImagesReady();selected=P.layers.at(-1)?.id;selectedSub=P.subtitles.length?0:-1;position=0;updateProjectUI();status("已開啟 "+f.name)});
+fileBind("fileOpen","open",async f=>{let raw=JSON.parse(await f.text());let next=normalProject(raw);await loadAudioData(next.audio?.data,next.audio?.repair);P=next;selection.clear();analysisCache.clear();imageCache.clear();await allImagesReady();selected=P.layers.at(-1)?.id;selectedSub=P.subtitles.length?0:-1;position=0;updateProjectUI();status("已開啟 "+f.name)});
 fileBind("fileStyle","styleImport",async f=>{let only=styleOnly;styleOnly=false;applyStyle(JSON.parse(await f.text()),only)});$("styleImport").onclick=()=>{if(!recording){styleOnly=false;$("fileStyle").click()}};
 $("new").onclick=()=>{if(!recording&&confirm("建立新專案？請先儲存目前工作。"))newProject()};
 $("save").onclick=()=>requestOutput("project");
@@ -190,6 +289,7 @@ function outputFilename(base,ext){
 function canPickOutput(){return typeof window.showSaveFilePicker==="function"}
 function requestOutput(mode){
   if(recording||pendingOutput)return Promise.resolve(false);
+  if(repairJob){status("請等人聲修復完成或取消後再儲存／輸出。");return Promise.resolve(false)}
   let spec;try{spec=outputSpec(mode)}catch(e){status(e.message);return Promise.resolve(false)}
   pause();$("outputTitle").textContent=spec.title;$("outputName").value=spec.name;$("outputExtension").textContent="格式："+spec.ext;
   $("outputLocation").textContent=canPickOutput()?"按下確認後可選擇 Windows 資料夾與檔名。":"此瀏覽器將使用下載設定（預設下載資料夾或詢問每個檔案的儲存位置）。";
@@ -230,18 +330,18 @@ $("confirmOutput").onclick=finishOutput;
 $("cancelOutput").onclick=()=>{if(pendingOutput&&!pendingOutput.busy)closeOutput(false)};
 $("outputName").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();finishOutput()}};
 function supportedMimes(){return ["video/mp4;codecs=avc1.42001f,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].filter(s=>MediaRecorder.isTypeSupported(s))}
-async function startExport(opts={}){if(recording)return;let test=opts.preview===true,exportStart=test&&position<duration()-.05?position:0,exportLockFields=[],captureStream=null;if(!window.MediaRecorder||!C.captureStream){alert("此瀏覽器不支援影片錄製，請使用新版 Edge 或 Chrome。");return}pause();try{await allImagesReady();let mimes=supportedMimes().filter(m=>!opts.family||m.includes(opts.family)),mime;if(!mimes.length)throw Error("瀏覽器沒有可用的影片編碼器");let ac=ensureAudio();await ac.resume();let dest=ac.createMediaStreamDestination(),video=C.captureStream(Number(P.fps)||30),stream=new MediaStream([...video.getVideoTracks(),...dest.stream.getAudioTracks()]);captureStream=stream;let chunks=[],d=test?Math.min(10,duration()-exportStart):duration(),origPos=position;for(let candidate of mimes){try{rec=new MediaRecorder(stream,{mimeType:candidate,videoBitsPerSecond:P.quality===1080?8500000:4500000,audioBitsPerSecond:192000});mime=candidate;break}catch{}}if(!rec){stream.getTracks().forEach(t=>t.stop());throw Error("影片編碼器初始化失敗")}let ext=mime.includes("mp4")?"mp4":"webm";cancelled=false;recording=true;$("exportbox").classList.add("show");$("export").disabled=true;$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+hh(d);$("progress").value=0;
+async function startExport(opts={}){if(recording||repairJob){status("請等人聲修復完成或取消後再輸出。");return;}let test=opts.preview===true,exportStart=test&&position<duration()-.05?position:0,exportLockFields=[],captureStream=null;if(!window.MediaRecorder||!C.captureStream){alert("此瀏覽器不支援影片錄製，請使用新版 Edge 或 Chrome。");return}pause();try{await allImagesReady();let mimes=supportedMimes().filter(m=>!opts.family||m.includes(opts.family)),mime;if(!mimes.length)throw Error("瀏覽器沒有可用的影片編碼器");let ac=ensureAudio();await ac.resume();if(repairJob)throw Error("請等人聲修復完成");let dest=ac.createMediaStreamDestination(),video=C.captureStream(Number(P.fps)||30),stream=new MediaStream([...video.getVideoTracks(),...dest.stream.getAudioTracks()]);captureStream=stream;let chunks=[],d=test?Math.min(10,duration()-exportStart):duration(),origPos=position;for(let candidate of mimes){try{rec=new MediaRecorder(stream,{mimeType:candidate,videoBitsPerSecond:P.quality===1080?8500000:4500000,audioBitsPerSecond:192000});mime=candidate;break}catch{}}if(!rec){stream.getTracks().forEach(t=>t.stop());throw Error("影片編碼器初始化失敗")}let ext=mime.includes("mp4")?"mp4":"webm";cancelled=false;recording=true;$("exportbox").classList.add("show");$("export").disabled=true;$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+hh(d);$("progress").value=0;
  // Disable editing controls during capture to prevent inconsistent frames.
  let fields=exportLockFields=[...document.querySelectorAll("main button,main input,main select,main textarea,header button,.workspacebar button,.timeline-tools button,.timeline-tools input")].filter(e=>!e.disabled);fields.forEach(e=>e.disabled=true);
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
  rec.onerror=e=>{cancelled=true;status("輸出錯誤："+(e.error?.message||"編碼器失敗"));if(rec.state!=="inactive")rec.stop()};
- rec.onstop=async()=>{stopSound();stream.getTracks().forEach(t=>t.stop());let actual=rec.mimeType||mime,wasCancelled=cancelled;recording=false;fields.forEach(e=>e.disabled=false);$("export").disabled=false;$("exportbox").classList.remove("show");updateTime(origPos);rec=null;
+ rec.onstop=async()=>{stopSound();stream.getTracks().forEach(t=>t.stop());let actual=rec.mimeType||mime,wasCancelled=cancelled;recording=false;fields.forEach(e=>e.disabled=false);updateRepairUI();$("export").disabled=false;$("exportbox").classList.remove("show");updateTime(origPos);rec=null;
  if(!wasCancelled&&chunks.length){let blob=new Blob(chunks,{type:actual}),filename=opts.filename||safeName(P.name)+(test?"_試輸出":"")+"."+ext;
    try{if(opts.handle)await writeOutputBlob(blob,filename,opts.handle);else download(blob,filename);status((opts.handle?"已儲存 ":"已送交瀏覽器下載 ")+ext.toUpperCase()+"（"+(blob.size/1048576).toFixed(1)+" MB）")}catch(e){status("影片存檔失敗："+e.message+"；改用瀏覽器下載副本。");download(blob,filename)}
  }else status("輸出已取消或失敗");
 };
  updateTime(exportStart);rec.start(500);let zero=ac.currentTime;scheduleAudio(dest,exportStart);function tick(now){if(!recording||!rec||rec.state==="inactive")return;let t=ac.currentTime-zero;updateTime(exportStart+Math.min(d,t));$("progress").value=clamp(t/d,0,1);$("exportLabel").textContent="輸出 "+ext.toUpperCase()+" · "+Math.round(t/d*100)+"%";if(t>=d){rec.stop();return}requestAnimationFrame(tick)}requestAnimationFrame(tick)
- }catch(e){if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}else{rec=null;captureStream?.getTracks().forEach(t=>t.stop())}exportLockFields.forEach(e=>e.disabled=false);recording=false;$("export").disabled=false;$("exportbox").classList.remove("show");status("輸出失敗："+e.message);alert("輸出失敗："+e.message)}}
+ }catch(e){if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}else{rec=null;captureStream?.getTracks().forEach(t=>t.stop())}exportLockFields.forEach(e=>e.disabled=false);recording=false;updateRepairUI();$("export").disabled=false;$("exportbox").classList.remove("show");status("輸出失敗："+e.message);alert("輸出失敗："+e.message)}}
 $("export").onclick=()=>requestOutput("video");$("cancelExport").onclick=()=>{if(rec&&rec.state!=="inactive"){cancelled=true;rec.stop()}};
 // V1.1: non-destructive editor controls and PCM-driven visual effects.
 const selection=new Set(),analysisCache=new Map();
@@ -258,7 +358,7 @@ function projectEqual(a,b){
 }
 function captureEdit(){
   P.subtitles.forEach(ensureSubId);timelineGroups();
-  return {project:projectCopy(P),buffer:audioBuffer,keys:[...selection],selected,sub:P.subtitles[selectedSub]?.sid??null,anchor:anchorKey,position,tab,
+  return {project:projectCopy(P),buffer:audioBuffer,original:originalAudioBuffer||audioBuffer,keys:[...selection],selected,sub:P.subtitles[selectedSub]?.sid??null,anchor:anchorKey,position,tab,
     sync:{order:[...syncOrder],cursor:syncCursor,open:syncOpenId,anchors:clone(syncAnchors)}};
 }
 function refreshHistoryButtons(){let b=$("syncUndo");if(b)b.disabled=!editHistory.length}
@@ -274,8 +374,8 @@ function rememberEdit(group=null){
 function beginEdit(){if(historyApplying)return;if(historyProject!==P||!lastEdit)resetEditHistory();else{rememberEdit();lastEdit=captureEdit()}historyGroup=null}
 function closeHistoryGroup(){historyGroup=null}
 function restoreEdit(entry){
-  pause();historyApplying=true;
-  try{P=projectCopy(entry.project);historyProject=P;audioBuffer=entry.buffer;analysisCache.clear();waveMemo=null;
+  invalidateAudioWork();pause();historyApplying=true;
+  try{P=projectCopy(entry.project);historyProject=P;audioBuffer=entry.buffer;originalAudioBuffer=entry.original||entry.buffer;analysisCache.clear();waveMemo=null;
     selection.clear();for(let k of entry.keys)if(itemFor(k))selection.add(k);
     selected=entry.selected;selectedSub=P.subtitles.findIndex(q=>q.sid===entry.sub);anchorKey=entry.anchor;position=clamp(entry.position,0,duration());tab=entry.tab;
     syncViewProject=P;syncQueueSignature=P.subtitles.map(ensureSubId).sort().join("|");syncOrder=entry.sync.order.filter(id=>P.subtitles.some(q=>q.sid===id));
@@ -293,7 +393,7 @@ function primarySelection(){return [...selection].filter(k=>itemFor(k)).at(-1)}
 function deleteSelected(keys=[...selection]){
   if(recording||rangeDrag||previewDrag)return false;
   let chosen=new Set(keys.filter(k=>itemFor(k)));if(!chosen.size)return false;pause();beginEdit();
-  if(chosen.has("a")){P.audio=null;audioBuffer=null;analysisCache.clear();waveMemo=null}
+  if(chosen.has("a")){invalidateAudioWork();P.audio=null;audioBuffer=null;originalAudioBuffer=null;analysisCache.clear();waveMemo=null}
   P.layers=P.layers.filter(l=>!chosen.has("l:"+l.id));P.subtitles=P.subtitles.filter(q=>!chosen.has("s:"+ensureSubId(q)));
   for(let k of chosen)selection.delete(k);selected=null;selectedSub=-1;anchorKey=null;normalizeAndRefresh();
   let primary=primarySelection();if(primary)showSelection(primary);status("已刪除 "+chosen.size+" 個片段 · Ctrl+Z 復原");return true
@@ -303,7 +403,7 @@ function copySelection(keys=[...selection]){
   // Visual order is preserved relative to the original project, not selection click order.
   for(let k of ["a",...P.layers.map(l=>"l:"+l.id),...P.subtitles.map(q=>"s:"+ensureSubId(q))]){
     if(!chosen.has(k))continue;let item=itemFor(k),range=clipRange(k);if(!item||!range||range.end<=range.start)continue;
-    items.push({kind:item.kind,obj:{...item.obj},start:range.start,end:range.end,buffer:item.kind==="audio"?audioBuffer:null});
+    items.push({kind:item.kind,obj:{...item.obj},start:range.start,end:range.end,buffer:item.kind==="audio"?audioBuffer:null,original:item.kind==="audio"?(originalAudioBuffer||audioBuffer):null});
   }
   if(!items.length)return false;clipClipboard={items,origin:Math.min(...items.map(q=>q.start))};status("已複製 "+items.length+" 個片段 · Ctrl+V 貼到播放頭");return true;
 }
@@ -315,7 +415,7 @@ function pasteClipboard(at=position,duplicate=false){
   for(let e of canPaste){let start=Math.max(0,e.start+shift),end=start+(e.end-e.start),obj={...e.obj,start,end};endMax=Math.max(endMax,end);
     if(e.kind==="layer"){obj.id=uid();P.layers.push(obj);keys.push("l:"+obj.id)}
     else if(e.kind==="subtitle"){obj.sid=uid();obj.timingState="adjusted";P.subtitles.push(obj);keys.push("s:"+obj.sid)}
-    else{P.audio={...e.obj,start,length:end-start};audioBuffer=e.buffer;analysisCache.clear();waveMemo=null;keys.push("a")}
+    else{P.audio={...e.obj,start,length:end-start};audioBuffer=e.buffer;originalAudioBuffer=e.original||e.buffer;analysisCache.clear();waveMemo=null;keys.push("a")}
   }
   if(Number(P.duration)>0&&endMax>P.duration)P.duration=endMax;
   selection.clear();for(let k of keys)selection.add(k);selected=null;selectedSub=-1;anchorKey=keys.at(-1);timelineGroups(duration(),keys);normalizeAndRefresh();if(keys.length)showSelection(keys.at(-1));
@@ -544,7 +644,7 @@ window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.return
 let newOriginal=$("new").onclick;$("new").onclick=()=>{let prior=P;newOriginal();if(P!==prior){clearTimeout(draftTimer);markClean("新專案");loopEnabled=false;$("loopCue").classList.remove("activeDock")}};
 let openOriginal=$("open").onclick;$("open").onclick=()=>{if(!dirty||confirm("目前專案尚未手動儲存，確定開啟其他專案？"))openOriginal()};
 let openFileOriginal=$("fileOpen").onchange;$("fileOpen").onchange=async()=>{let old=P;restoring=true;try{await openFileOriginal();if(P!==old){markClean("已開啟專案");loopEnabled=false;$("loopCue").classList.remove("activeDock")}}finally{restoring=false}};
-$("restoreDraft").onclick=async()=>{if(dirty&&!confirm("目前畫面尚未手動儲存，確定復原本機草稿？"))return;try{let d=await readDraft();if(!d){status("尚無可復原草稿");return}clearTimeout(draftTimer);pause();restoring=true;let next=normalProject(d.project);await loadAudioData(next.audio?.data);P=next;imageCache.clear();selection.clear();analysisCache.clear();await allImagesReady();selected=P.layers.at(-1)?.id;selectedSub=P.subtitles.length?0:-1;position=clamp(d.position||0,0,duration());updateProjectUI();status("已復原 "+new Date(d.time).toLocaleString()+" 的草稿");markClean("已復原草稿")}catch(e){status("草稿復原失敗："+e.message)}finally{restoring=false}};
+$("restoreDraft").onclick=async()=>{if(dirty&&!confirm("目前畫面尚未手動儲存，確定復原本機草稿？"))return;try{let d=await readDraft();if(!d){status("尚無可復原草稿");return}clearTimeout(draftTimer);pause();restoring=true;let next=normalProject(d.project);await loadAudioData(next.audio?.data,next.audio?.repair);P=next;imageCache.clear();selection.clear();analysisCache.clear();await allImagesReady();selected=P.layers.at(-1)?.id;selectedSub=P.subtitles.length?0:-1;position=clamp(d.position||0,0,duration());updateProjectUI();status("已復原 "+new Date(d.time).toLocaleString()+" 的草稿");markClean("已復原草稿")}catch(e){status("草稿復原失敗："+e.message)}finally{restoring=false}};
 async function inspectDraft(){try{let d=await readDraft();draftAvailable=!!d;$("restoreDraft").disabled=!d;$("recoveryIndicator").textContent=d?"有可復原的本機草稿":"本機草稿待建立"}catch{$("restoreDraft").disabled=true;$("recoveryIndicator").textContent="本機草稿不可用"}}
 // Drag-drop batching: first image creates the cover; additional images are overlays.
 function fileKind(f){let name=f.name.toLowerCase(),type=f.type||"";return /\.srt$/.test(name)?"srt":type.startsWith("audio/")||/\.(mp3|wav|m4a|flac|ogg|aac|wma)$/.test(name)?"audio":type.startsWith("image/")||/\.(png|jpe?g|webp|gif|bmp)$/.test(name)?"image":null}
@@ -696,7 +796,7 @@ function brandLayer(l){return /廠牌|品牌|logo|brand|studio/i.test(l.name||""
 function buildNextSong(project,name,titleId,keepImages=false,keepTimes=false){let out={...project,name:name.trim()||"新音樂影片",audio:null,subtitles:[],duration:0,subtitleStyle:clone(project.subtitleStyle),layers:project.layers.map(l=>{let {data,...rest}=l;let x={...rest,id:uid()};if(l.type==="image"&&keepImages&&data)x.data=data;if(l.type==="background")x.name="封面背景";if(l.type==="image"&&!keepImages)x.name="待替換圖片";if(l.type==="text"){if(l.id===titleId)x.text=name.trim()||"新歌名";else if(!brandLayer(l))x.text=""}if(!keepTimes){x.start=0;x.end=0}return x})};if(!out.layers.some(l=>l.type==="background"))out.layers.unshift(baseLayer("background",{name:"封面背景",motion:"zoomIn"}));if(titleId==="__add")out.layers.push(baseLayer("text",{...baseText(),name:"歌名",text:name.trim()||"新歌名",font:"DFKai-SB",size:8,x:50,y:50,motion:"reveal",fade:1.2}));return out}
 function openNextSong(){if(recording)return;pause();$("newSongName").value="";let sel=$("newTitleLayer");sel.replaceChildren();let addOption=(v,t)=>{let o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)};addOption("","不加歌名（封面已有歌名）");addOption("__add","新增歌名文字圖層");let defaultId="";for(let l of P.layers.filter(q=>q.type==="text"&&!brandLayer(q))){addOption(l.id,l.name+" · "+String(l.text||"空白").slice(0,18));if(!defaultId&&/歌名|標題|title/i.test(l.name))defaultId=l.id}sel.value=defaultId;$("keepImageAssets").checked=false;$("keepLayerTimes").checked=false;$("saveOldSong").checked=true;$("nextSongDialog").classList.add("show")}
 $("nextSong").onclick=openNextSong;$("cancelNextSong").onclick=()=>$("nextSongDialog").classList.remove("show");
-$("confirmNextSong").onclick=async()=>{if(recording)return;let name=$("newSongName").value.trim();if(!name){status("請輸入新歌名");$("newSongName").focus();return}if($("saveOldSong").checked){if(!await requestOutput("project"))return}else if(dirty&&!confirm("目前專案未手動儲存，確定不先下載備份？"))return;pause();let next=buildNextSong(P,name,$("newTitleLayer").value,$("keepImageAssets").checked,$("keepLayerTimes").checked);P=next;audioBuffer=null;analysisCache.clear();imageCache.clear();selection.clear();selected=P.layers.find(l=>l.type==="background")?.id;selectedSub=-1;position=0;loopEnabled=false;$("loopCue").classList.remove("activeDock");resetSyncQueue();updateProjectUI();tabTo("layer");$("nextSongDialog").classList.remove("show");status("新歌版型已建立：匯入新音樂、封面和歌詞即可。")};
+$("confirmNextSong").onclick=async()=>{if(recording)return;let name=$("newSongName").value.trim();if(!name){status("請輸入新歌名");$("newSongName").focus();return}if($("saveOldSong").checked){if(!await requestOutput("project"))return}else if(dirty&&!confirm("目前專案未手動儲存，確定不先下載備份？"))return;pause();let next=buildNextSong(P,name,$("newTitleLayer").value,$("keepImageAssets").checked,$("keepLayerTimes").checked);invalidateAudioWork();P=next;audioBuffer=null;originalAudioBuffer=null;analysisCache.clear();imageCache.clear();selection.clear();selected=P.layers.find(l=>l.type==="background")?.id;selectedSub=-1;position=0;loopEnabled=false;$("loopCue").classList.remove("activeDock");resetSyncQueue();updateProjectUI();tabTo("layer");$("nextSongDialog").classList.remove("show");status("新歌版型已建立：匯入新音樂、封面和歌詞即可。")};
 $("fileReplaceImage").onchange=async()=>{let f=$("fileReplaceImage").files?.[0];$("fileReplaceImage").value="";if(!f||recording)return;let l=P.layers.find(q=>q.id===selected);if(!l||!["background","image"].includes(l.type))return;try{pause();let data=await validImageData(f);l.data=data;l.name=f.name;await allImagesReady();updateProjectUI();status("已替換圖片，保留原有位置、拉伸、動作與遮罩")}catch(e){status("圖片替換失敗："+e.message)}};
 window.addEventListener("keydown",e=>{if(e.defaultPrevented)return;if(e.key==="Escape"){if($("lyricDialog").classList.contains?.("show"))$("lyricDialog").classList.remove("show");if($("nextSongDialog").classList.contains?.("show"))$("nextSongDialog").classList.remove("show")}});
 

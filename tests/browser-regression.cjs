@@ -104,6 +104,61 @@ const {chromium}=require('playwright');
     await page.keyboard.press('Control+z');
     assert.equal(await page.evaluate(()=>P.subtitles[0].start),0);
     console.log("PASS: persistent lanes across horizontal edits/project load, intentional vertical merge, save dialog, one-click AI application (mock API)");
+    // Actual offline file import, Worker repair, A/B, undo/redo, persistence and playback routing.
+    function syntheticWav(seconds){
+      const rate=48000,n=rate*seconds,b=Buffer.alloc(44+n*4);
+      b.write("RIFF",0);b.writeUInt32LE(b.length-8,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(2,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*4,28);b.writeUInt16LE(4,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(n*4,40);
+      for(let i=0;i<n;i++){let t=i/rate,active=t%2>.5&&t%2<1.5,voice=(active?.2:.01)*Math.sin(2*Math.PI*440*t),h=(active?.19:.005)*Math.sin(2*Math.PI*9000*t),side=.07*Math.sin(2*Math.PI*9000*t);b.writeInt16LE(Math.round((voice+h+side)*32767),44+i*4);b.writeInt16LE(Math.round((voice+h-side)*32767),46+i*4)}
+      return b;
+    }
+    await page.locator('#resetLayout').click();
+    await page.locator('#fileAudio').setInputFiles({name:'synth.wav',mimeType:'audio/wav',buffer:syntheticWav(4)});
+    await page.waitForFunction(()=>P.audio?.name==="synth.wav"&&originalAudioBuffer===audioBuffer);
+    await page.evaluate(()=>{window.originalRef=audioBuffer;window.originalData=P.audio.data;P.audio.start=2;P.audio.offset=.5;P.audio.length=2;updateProjectUI()});
+    await page.locator('#audioRepair').click();
+    await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE,{},{timeout:30000});
+    assert(await page.evaluate(()=>audioBuffer!==window.originalRef&&P.audio.data===window.originalData&&audioBuffer.length===window.originalRef.length&&audioBuffer.numberOfChannels===2));
+    assert.deepEqual(await page.evaluate(()=>[audioSpan().start,audioSpan().offset,audioSpan().length]),[2,.5,2]);
+    // Both playback and export call this same scheduler, using the selected PCM buffer.
+    assert(await page.evaluate(()=>{scheduleAudio(ensureAudio().destination,2.5);let ok=source.buffer===audioBuffer;stopSound();return ok}));
+    await page.evaluate(()=>window.repairRef=audioBuffer);
+    await page.locator('#audioRepair').click();
+    assert(await page.evaluate(()=>audioBuffer===window.originalRef&&!P.audio.repair));
+    await page.locator('#audioRepair').click();
+    assert(await page.evaluate(()=>audioBuffer===window.repairRef&&P.audio.repair===REPAIR_MODE));
+    await page.keyboard.press('Control+z');
+    assert(await page.evaluate(()=>audioBuffer===window.originalRef&&!P.audio.repair));
+    await page.keyboard.press('Control+y');
+    assert(await page.evaluate(()=>audioBuffer===window.repairRef&&P.audio.repair===REPAIR_MODE));
+    // Save/reopen via the real file input, not duplicated repaired PCM.
+    let saved=await page.evaluate(()=>JSON.stringify(P));
+    assert.equal(JSON.parse(saved).audio.data,await page.evaluate(()=>window.originalData));
+    await page.locator('#fileOpen').setInputFiles({name:'repaired.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
+    await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE&&audioBuffer!==window.repairRef&&audioBuffer!==originalAudioBuffer,{},{timeout:30000});
+    assert.deepEqual(await page.evaluate(()=>[audioSpan().start,audioSpan().offset,audioSpan().length]),[2,.5,2]);
+    await page.locator('#audioRepair').click();
+    assert(await page.evaluate(()=>audioBuffer===originalAudioBuffer&&!P.audio.repair));
+    // Cancellation while processing a longer synthetic file must not mutate it.
+    await page.locator('#fileAudio').setInputFiles({name:'long.wav',mimeType:'audio/wav',buffer:syntheticWav(40)});
+    await page.waitForFunction(()=>P.audio?.name==="long.wav"&&audioBuffer===originalAudioBuffer);
+    await page.locator('#audioRepair').click();
+    await page.waitForFunction(()=>!!repairJob);
+    await page.locator('#audioRepair').click();
+    await page.waitForFunction(()=>!repairJob);
+    assert(await page.evaluate(()=>!P.audio.repair&&audioBuffer===originalAudioBuffer));
+    console.log("PASS: real Chromium offline Worker, repair/original switch, undo/redo, trim, save/reopen, playback routing, cancellation");
+    // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
+    if(process.env.TEST_REPAIR_EXPORT){
+      await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
+      await page.waitForFunction(()=>P.audio?.repair===REPAIR_MODE&&audioBuffer!==originalAudioBuffer,{},{timeout:30000});
+      await page.evaluate(()=>{P.duration=2;P.quality=720;P.audio.start=0;P.audio.offset=.5;P.audio.length=2;P.subtitles=[];updateProjectUI();download=(blob,name)=>{window.exportedBlob=blob;window.exportedFilename=name}});
+      const family=await page.evaluate(()=>supportedMimes().some(m=>m.includes('webm'))?'webm':'mp4');
+      await page.evaluate(family=>startExport({family}),family);
+      try{await page.waitForFunction(()=>!!window.exportedBlob,{},{timeout:15000})}catch(e){console.error(await page.evaluate(()=>({status:$("status").textContent,recording,contextState:AC?.state,currentTime:AC?.currentTime,mimes:supportedMimes(),recState:rec?.state,progress:$("progress").value})));throw e}
+      const data=await page.evaluate(async()=>({name:window.exportedFilename,data:Array.from(new Uint8Array(await window.exportedBlob.arrayBuffer()))}));
+      require('node:fs').writeFileSync(process.env.TEST_REPAIR_EXPORT+'.'+data.name.split('.').pop(),Buffer.from(data.data));
+      console.log('PASS: actual Chromium MediaRecorder exported repaired audio with video');
+    }
     assert.deepEqual(errors,[]);
     if(process.env.TEST_SCREENSHOT)await page.screenshot({path:process.env.TEST_SCREENSHOT});
     console.log('PASS: real Chromium pointer drag, live lane reflow, Ctrl-click, C/V, Delete, multi-step undo/redo, text focus, visual lane order');

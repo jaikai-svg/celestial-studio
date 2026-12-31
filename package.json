@@ -1,9 +1,9 @@
 {
   "name": "celestial-studio-offline-editor",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "scripts": {
-    "test": "node tests/regression.cjs"
+    "test": "node tests/regression.cjs && node tests/audio-repair.cjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100"
