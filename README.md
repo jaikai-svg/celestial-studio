@@ -18,7 +18,14 @@ Open `Celestial_Studio.html` in a current Edge or Chrome browser, or double-clic
 - Up to 10 minutes/300 lines/2500 characters; Mandarin lyrics are the initial supported use case. Long, unclear, repeated or omitted singing can be unresolved; do not treat those timestamps as verified.
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) and [Whisper small model](https://huggingface.co/Systran/faster-whisper-small) are MIT; model revision is pinned. Dependencies are separately licensed and installed by the setup script. No weights are redistributed.
 
-## Current version: 1.5.2 — Celestial Typography & Atmosphere
+## Current version: 1.5.3 — Timeline & Finale
+
+- Direct timeline layer headers: drag reorder in painter order, toggle visibility, double-click or F2 rename, Alt+Up/Down keyboard reorder. Empty lanes compact only after a completed edit; occupied lanes remain independent.
+- Ctrl+B splits selected visual layers without resetting their animation clock, or splits subtitle text at a nearby grapheme/word boundary, with editable adjusted timing. The single audio track remains non-destructively trimmable.
+- Frame state is reset before painting; same-size UI refreshes no longer reset the canvas. Overlapping lyric cues show the most recently started cue alone. Actual Windows display validation remains necessary.
+- Three editable outro presets, placed after the last cue and extending the video only if necessary. Reusing a style omits old title, cover override and timed outro; full projects still retain artwork.
+
+## 1.5.2 — Celestial Typography & Atmosphere
 
 - 10 real offline open font families (Long Cang, Iansui, Noto Serif TC, Noto Sans TC, Knewave, Orbitron, Bebas Neue, Montserrat, Cinzel, Caveat); 18 reversible poster profiles. The full release includes original font binaries encoded as local scripts; load only selected faces using FontFace. No network requests at editing/export time, no Windows installation. Long Cang has incomplete Traditional Chinese coverage; missing glyphs fall back to Iansui and system fonts.
 - The original SIL OFL texts, pinned upstream URLs and verified Git blob hashes are in `fonts/`. Generated `fonts/*.js` are deliberately not checked into Git. Build from source with `python fonts/build_pack.py` (Python 3, network only during this build); the Windows ZIP is already built. Extract the entire folder, including `fonts`. The optional AI server serves only the exact ten static font assets from loopback.

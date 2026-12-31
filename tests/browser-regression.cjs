@@ -232,6 +232,41 @@ const {chromium}=require('playwright');
     // Every bundled face resolves locally, never an installed-font guess.
     assert(await page.evaluate(async()=>{let ok=await Promise.all(STUDIO_FONTS.map(f=>loadStudioFont(f.family)));return ok.every(Boolean)&&fontReady.size===STUDIO_FONTS.length}));
     console.log("PASS: V1.5.2 real offline FontFace loads (10/10), text effect, particles preset undo/redo, deterministic render and project compatibility");
+    // V1.5.3: actual timeline drag reorder, inline rename, split, empty-row cleanup and outro preset.
+    await page.evaluate(()=>{pause();P=initial();P.quality=720;P.duration=12;P.audio=null;audioBuffer=null;originalAudioBuffer=null;P.layers=[baseLayer("mask",{id:"back153",name:"背景遮罩",maskMode:"solid",color:"#224466",motion:"none",start:0,end:12}),baseLayer("text",{...baseText(),id:"front153",name:"舊標題",text:"CELESTIAL",motion:"none",y:50,start:0,end:12})];P.subtitles=[{sid:"split153",start:1,end:5,text:"第一句 第二句",lane:3,timingState:"imported"},{sid:"overlap153",start:4,end:6,text:"下一句",lane:7}];selection.clear();selected=null;updateProjectUI();updateTime(3)});
+    assert.deepEqual(await page.evaluate(()=>timelineGroups().sub.map(r=>r.length)),[1,1]);
+    assert.equal(await page.locator(".track[data-group=layers]").count(),2);
+    let grip=page.locator('.track[data-group="layers"][data-lane="0"] .track-grip'),target=page.locator('.track[data-group="layers"][data-lane="1"] .track-name');
+    await grip.scrollIntoViewIfNeeded();await target.scrollIntoViewIfNeeded();
+    let g=await grip.boundingBox(),dest=await target.boundingBox();await page.mouse.move(g.x+g.width/2,g.y+g.height/2);await page.mouse.down();await page.mouse.move(g.x+g.width/2,dest.y+dest.height/2,{steps:5});await page.mouse.up();
+    assert.deepEqual(await page.evaluate(()=>P.layers.map(l=>l.id)),["front153","back153"]);
+    assert.equal(await page.evaluate(()=>position),3);
+    await page.keyboard.press("Control+z");assert.deepEqual(await page.evaluate(()=>P.layers.map(l=>l.id)),["back153","front153"]);
+    await clip('l:front153').click();await page.keyboard.press("F2");await page.locator(".timeline-rename").fill("新標題");await page.locator(".timeline-rename").press("Enter");
+    assert.equal(await page.evaluate(()=>P.layers.find(l=>l.id==="front153").name),"新標題");
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.find(l=>l.id==="front153").name),"舊標題");
+    await clip('s:split153').click();await page.evaluate(()=>updateTime(3));await page.keyboard.press("Control+b");
+    assert.deepEqual(await page.evaluate(()=>P.subtitles.filter(q=>q.sid!=="overlap153").map(q=>[q.start,q.end,q.text,q.timingState])),[[1,3,"第一句 ","adjusted"],[3,5,"第二句","adjusted"]]);
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.subtitles.length),2);
+    assert.equal(await page.evaluate(()=>currentCaption(4.5).sid),"overlap153");
+    assert(await page.evaluate(()=>{render(4.5);let before=C.toDataURL(),q=P.subtitles.shift();render(4.5);let after=C.toDataURL();P.subtitles.unshift(q);return before===after}));
+    await clip('s:overlap153').click();await page.keyboard.press("Delete");assert.equal(await page.locator(".track[data-group=sub]").count(),1);
+    await page.keyboard.press("Control+z");assert.equal(await page.locator(".track[data-group=sub]").count(),2);
+    await clip('l:front153').click();await page.evaluate(()=>{updateTime(4);window.preSplitHash=C.toDataURL()});await page.keyboard.press("Control+b");
+    assert(await page.evaluate(()=>P.layers.length===3&&P.layers.filter(q=>q.type==="text").every(q=>q.animStart===0&&q.animEnd===12)&&C.toDataURL()===window.preSplitHash));
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.length),2);
+    let resetCount=await page.evaluate(()=>{let obs=new MutationObserver(()=>{});obs.observe(C,{attributes:true,attributeFilter:["width","height"]});updateProjectUI();let n=obs.takeRecords().length;obs.disconnect();return n});assert.equal(resetCount,0);
+    await page.locator("#outroPreset").selectOption("gold");assert.equal(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset).length),4);
+    assert(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset).every(q=>q.start>=6&&q.end===12)));
+    await page.locator("#outroPreset").selectOption("neon");assert.equal(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset==="neon").length),4);assert.equal(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset==="gold").length),0);
+    await page.evaluate(async()=>{await allFontsReady();updateTime(10)});
+    assert(await page.evaluate(()=>{render(10);let before=C.toDataURL(),old=P.layers;P.layers=old.filter(q=>q.outroPreset);render(10);let after=C.toDataURL();P.layers=old;render(10);return before===after}),"outro must cover the old foreground completely");
+    if(process.env.TEST_V153_SCREENSHOT)await page.screenshot({path:process.env.TEST_V153_SCREENSHOT});
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset==="gold").length),4);
+    await page.keyboard.press("Control+z");assert.equal(await page.evaluate(()=>P.layers.filter(q=>q.outroPreset).length),0);
+    // Style-only export/import does not carry old sleeve art/title; project save still does.
+    assert(await page.evaluate(()=>{P.layers.push(baseLayer("visualizer",{vizType:"sleeve",data:"old-art"}),baseLayer("text",{...baseText(),name:"唱片歌名",text:"OLD TRACK"}));let st=exportStyle();if(st.layers.some(l=>l.data||l.text==="OLD TRACK"))return false;let old=normalProject(JSON.parse(JSON.stringify(P)));if(!old.layers.some(l=>l.data==="old-art"))return false;P.layers.find(trackTitleLayer).text="NEW TRACK";applyStyle(st);return P.layers.find(trackTitleLayer).text==="NEW TRACK"&&!P.layers.some(l=>l.data==="old-art")}));
+    console.log("PASS: V1.5.3 real timeline header reorder/undo, inline rename, subtitle and visual splits, overlapping-cue composition, blank lane cleanup, no canvas reset, editable outro swap/undo, portable style");
     // Optional actual video encoder round trip (decoded externally by ffprobe/ffmpeg).
     if(process.env.TEST_REPAIR_EXPORT){
       await page.locator('#fileOpen').setInputFiles({name:'export.celestial.json',mimeType:'application/json',buffer:Buffer.from(saved)});
